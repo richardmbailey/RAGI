@@ -1,0 +1,57 @@
+name: Check RAGI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          python-version: "3.13"
+          version: "0.13.5"
+          enable-cache: false
+      - name: Install locked dependencies
+        run: uv sync --python 3.13 --locked --extra web --extra dev --extra browser-test
+      - name: Check the source release and dependencies
+        run: |
+          .venv/bin/python scripts/check_release.py
+          .venv/bin/ruff check src tests scripts
+          .venv/bin/mypy src
+          bash -n run.sh
+          bash -n setup.sh
+          bash -n Start-RAGI.command
+      - name: Test answer checks and publication files without a model account
+        run: |
+          .venv/bin/python -m pytest tests/unit/test_release_files.py \
+            tests/unit/test_super_rag_semantic_providers.py \
+            tests/unit/test_super_rag_reasoning_settings.py \
+            tests/unit/test_super_rag_compatible_reasoning.py \
+            tests/unit/test_ragi_setup.py \
+            tests/unit/test_super_rag_root_launcher.py \
+            tests/unit/test_example_installation.py \
+            tests/unit/test_parse_observation_files.py \
+            tests/integration/test_prepared_examples.py \
+            tests/unit/test_topic_retrieval.py \
+            tests/unit/test_topic_follow_up.py \
+            tests/unit/test_topic_methods.py \
+            tests/unit/test_scientific_requests.py \
+            tests/unit/test_super_rag_text_science.py \
+            tests/unit/test_super_rag_text_decisions.py \
+            tests/unit/test_review_questions.py \
+            tests/integration/test_additional_scientific_review.py \
+            tests/unit/test_sentence_corrections.py \
+            tests/unit/test_super_rag_quantity_recovery.py \
+            tests/unit/test_super_rag_call_continuation.py \
+            tests/unit/test_super_rag_ragi_static_accessibility.py \
+            tests/unit/test_super_rag_text_reference_repair.py \
+            tests/integration/test_super_rag_full_text_chat.py \
+            tests/integration/test_super_rag_primary_text.py \
+            tests/integration/test_super_rag_full_text_guidance.py

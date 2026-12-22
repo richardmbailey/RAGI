@@ -1,0 +1,31 @@
+RAGI
+
+The RAGI software is distributed under the Apache License, Version 2.0.
+See LICENSE and the copyright and attribution notices in the source files.
+
+Cytoscape.js 3.33.4 is included in the browser interface under the MIT licence.
+Copyright (c) 2016-2026, The Cytoscape Consortium.
+See src/super_rag/ragi/static/vendor/CYTOSCAPE-LICENSE.txt.
+
+The synthetic document reconstruction examples and the Alpha metric fixture
+are dedicated to the public domain under CC0 1.0. See the notices in
+tests/fixtures/document_reconstruction/v1/ and tests/fixtures/ragi/.
+
+The research publications remain subject to their individual licences.
+See publications/README.md and publications/credits.csv for attribution,
+publication identifiers, original sources, edition notes and conditions.
+Individual figures, data and other components may carry separate notices.
+RAGI removed a download stamp containing an IP address from nine PDFs.
+Five CC BY 4.0 papers have changes to a figure or cover sheet. RAGI omitted
+third-party imagery from a025 and a238 and a meeting advertisement from
+a212. In a144 a schematic retains the experimental layout. In b052 the
+authors’ pie charts have plain labels in place of UN artwork. The original
+captions, article text and pagination remain. See publications/README.md
+and publications/credits.csv for the affected pages, credits and sources.
+The prepared Topics include text and search data from the 91 listed PDFs.
+The Wiki links excerpts from 88 of them to the corresponding source pages.
+See examples/README.md for the sources and processing. The respective
+publication terms continue to apply.
+
+The setup tools, model weights and services have their own terms. No
+publication, author, publisher or model provider endorses this software.

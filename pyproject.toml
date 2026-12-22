@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "super-rag"
+version = "0.1"
+description = "RAGI reads scientific papers and checks answers against cited passages."
+requires-python = ">=3.13,<3.14"
+license = { text = "Apache-2.0" }
+readme = "README.md"
+dependencies = [
+    "certifi>=2025.1.31",
+    "cryptography>=44,<50",
+    "numpy>=2.3,<2.4",
+    "pysbd==0.3.4",
+    "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.28,<1",
+    "mypy>=1.10",
+    "pillow==12.3.0",
+    "pytest>=8",
+    "pyyaml>=6",
+    "ruff>=0.5",
+]
+web = [
+    "fastapi==0.139.2",
+    "python-multipart==0.0.32",
+    "uvicorn==0.51.0",
+]
+browser-test = [
+    "playwright==1.61.0",
+]
+nli = [
+    "safetensors==0.8.0",
+    "tokenizers==0.22.2",
+    "torch==2.8.0",
+    "transformers==5.14.1",
+]
+
+[project.scripts]
+super-rag-corpus = "super_rag.corpus.cli:main"
+super-rag-document = "super_rag.ingestion.cli:main"
+super-rag-wiki = "super_rag.wiki.cli:main"
+super-rag-library = "super_rag.library.cli:main"
+super-rag-ragi = "super_rag.ragi.cli:main"
+super-rag-learned-index = "super_rag.ragi.learned_index_cli:main"
+super-rag-reranker-server = "super_rag.ragi.reranker_server:main"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/super_rag", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/super_rag"]
+
+[tool.ruff]
+line-length = 100
+# Keep source syntax readable by the separate Marker worker environment.
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "RUF"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*", "safetensors.torch", "torch", "transformers"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q -p no:warnings"
+markers = [
+    "integration: end-to-end tests that exercise contained local components",
+    "super_rag_pr_smoke: short PDF and browser checks",
+    "super_rag_ragi_connected: connected offline RAGI evaluation using real synthetic PDFs",
+    "super_rag_ragi_browser: RAGI end-to-end evaluation in a real local browser",
+    "super_rag_reference_environment: requires the exact reference macOS component registry",
+]

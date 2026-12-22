@@ -1,0 +1,179 @@
+<svg class="atlas" viewBox="0 0 1128 946" role="img" aria-label="How RAGI answers a question" xmlns="http://www.w3.org/2000/svg" width="1128" height="946">
+  <style>:root{color-scheme:light;--ink:#132f41;--base:#253c47;--main:#115958;--seek:#23548a;--edit:#92451d;--bg:#fff;--muted:#465b66;--paper:#fff;--rule:#ccd7d7;--pale:#edf6f2;--cold:#eef4fc;--warm:#fff4e9}
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.node{--colour:var(--main);--fill:var(--pale)}
+.node.seek{--colour:var(--seek);--fill:var(--cold)}
+.node.edit{--colour:var(--edit);--fill:var(--warm)}
+.node rect{stroke:var(--colour);stroke-width:1.45;fill:var(--fill)}
+.node circle{fill:var(--colour)}
+.digit{fill:var(--paper);font-size:18px;font-weight:660}
+.nodeTitle{font-size:19px;letter-spacing:-.16px;font-weight:660;fill:var(--ink)}
+.nodeSub{font-size:16px;fill:var(--base)}
+.nodeLabel{font-size:17px;fill:var(--seek);font-weight:650}
+.node.done rect{fill:var(--main)}.node.done text{fill:var(--paper)}
+.edge{font-weight:570;font-size:16px}
+</style>
+  <rect width="100%" height="100%" fill="white" />
+  <defs>
+    <marker id="tip-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto">
+      <path fill="var(--main)" d="M0,0 L10,5 L0,10 Z" />
+    </marker>
+    <marker id="tip-seek" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto">
+      <path fill="var(--seek)" d="M0,0 L10,5 L0,10 Z" />
+    </marker>
+    <marker id="tip-edit" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto">
+      <path fill="var(--edit)" d="M0,0 L10,5 L0,10 Z" />
+    </marker>
+    <marker id="tip-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto">
+      <path fill="var(--muted)" d="M0,0 L10,5 L0,10 Z" />
+    </marker>
+  </defs>
+  <g class="route" data-from="Q" data-to="S1">
+    <path d="M560 58 V111" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="575" y="91" class="edge" fill="var(--main)" text-anchor="start">Submit</text>
+  </g>
+  <g class="route" data-from="S1" data-to="S2">
+    <path d="M560 194 V246" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="575" y="227" class="edge" fill="var(--main)" text-anchor="start">Topic verified</text>
+  </g>
+  <g class="route" data-from="S2" data-to="S4">
+    <path d="M560 329 V387" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="575" y="366" class="edge" fill="var(--main)" text-anchor="start">Reading ready</text>
+  </g>
+  <g class="route" data-from="S4" data-to="S5">
+    <path d="M560 488 V558" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="575" y="531" class="edge" fill="var(--main)" text-anchor="start">References ready</text>
+  </g>
+  <g class="route" data-from="S5" data-to="S8">
+    <path d="M479 659 V749" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="460" y="711" class="edge" fill="var(--main)" text-anchor="end">Approved without guidance</text>
+  </g>
+  <g class="route" data-from="S8" data-to="D">
+    <path d="M560 831 V881" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round" />
+    <text x="575" y="864" class="edge" fill="var(--main)" text-anchor="start">Message verified</text>
+  </g>
+  <g class="route" data-from="S2" data-to="S3">
+    <path d="M390 293 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="306" y="280" class="edge" fill="var(--seek)" text-anchor="middle">Check for gaps</text>
+  </g>
+  <g class="route" data-from="S4" data-to="S3">
+    <path d="M390 418 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="306" y="406" class="edge" fill="var(--seek)" text-anchor="middle">Writer asks</text>
+  </g>
+  <g class="route" data-from="S3" data-to="S4">
+    <path d="M225 469 H387" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="306" y="457" class="edge" fill="var(--seek)" text-anchor="middle">Draft or check</text>
+  </g>
+  <g class="route" data-from="S5" data-to="S3">
+    <path d="M390 588 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="306" y="576" class="edge" fill="var(--seek)" text-anchor="middle">Reviewer asks</text>
+  </g>
+  <g class="route" data-from="S3" data-to="S5">
+    <path d="M225 639 H387" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="306" y="627" class="edge" fill="var(--seek)" text-anchor="middle">Resume review</text>
+  </g>
+  <g class="route" data-from="S4" data-to="S6">
+    <path d="M730 418 H898" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4" />
+    <text x="815" y="406" class="edge" fill="var(--edit)" text-anchor="middle">Format or links</text>
+  </g>
+  <g class="route" data-from="S6" data-to="S4">
+    <path d="M901 469 H733" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4" />
+    <text x="815" y="457" class="edge" fill="var(--edit)" text-anchor="middle">Recheck changes</text>
+  </g>
+  <g class="route" data-from="S5" data-to="S6">
+    <path d="M730 588 H898" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4" />
+    <text x="815" y="576" class="edge" fill="var(--edit)" text-anchor="middle">Correction needed</text>
+  </g>
+  <g class="route" data-from="S6" data-to="S5">
+    <path d="M901 639 H733" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4" />
+    <text x="815" y="627" class="edge" fill="var(--edit)" text-anchor="middle">Request wider edit</text>
+  </g>
+  <g class="route" data-from="S5" data-to="S7">
+    <path d="M647 659 V710 H1000 V730" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="825" y="697" class="edge" fill="var(--seek)" text-anchor="middle">Approved with guidance</text>
+  </g>
+  <g class="route" data-from="S7" data-to="S8">
+    <path d="M901 803 H733" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round" />
+    <text x="815" y="791" class="edge" fill="var(--seek)" text-anchor="middle">Approved version</text>
+  </g>
+  <g class="route" data-from="D" data-to="S1">
+    <path d="M730 909 H1117 V154 H733" fill="none" stroke="var(--muted)" stroke-width="2.35" marker-end="url(#tip-muted)" stroke-linejoin="round" />
+    <text x="913" y="141" class="edge" fill="var(--muted)" text-anchor="middle">New question</text>
+  </g>
+  <g class="node main" data-node="Q" aria-label="Research question">
+    <rect x="390" y="12" width="340" height="46" rx="11" />
+    <text x="560" y="41" text-anchor="middle" class="nodeTitle">Research question</text>
+  </g>
+  <g class="node main" data-node="S1" aria-label="1. Question and Topic">
+    <rect x="390" y="114" width="340" height="80" rx="11" />
+    <circle cx="423" cy="154" r="17" />
+    <text x="423" y="160" text-anchor="middle" class="digit">1</text>
+    <text x="454" y="149" text-anchor="start" class="nodeTitle">Question and Topic</text>
+    <text x="454" y="174" text-anchor="start" class="nodeSub">Verify the selected version</text>
+  </g>
+  <g class="node main" data-node="S2" aria-label="2. Selection of evidence">
+    <rect x="390" y="249" width="340" height="80" rx="11" />
+    <circle cx="423" cy="289" r="17" />
+    <text x="423" y="295" text-anchor="middle" class="digit">2</text>
+    <text x="454" y="284" text-anchor="start" class="nodeTitle">Selection of evidence</text>
+    <text x="454" y="309" text-anchor="start" class="nodeSub">Read in full or search locally</text>
+  </g>
+  <g class="node main" data-node="S4" aria-label="4. Draft and references">
+    <rect x="390" y="390" width="340" height="98" rx="11" />
+    <circle cx="423" cy="439" r="17" />
+    <text x="423" y="445" text-anchor="middle" class="digit">4</text>
+    <text x="454" y="434" text-anchor="start" class="nodeTitle">Draft and references</text>
+    <text x="454" y="459" text-anchor="start" class="nodeSub">Link paragraphs to cited lines</text>
+  </g>
+  <g class="node main" data-node="S5" aria-label="5. Scientific review">
+    <rect x="390" y="561" width="340" height="98" rx="11" />
+    <circle cx="423" cy="610" r="17" />
+    <text x="423" y="616" text-anchor="middle" class="digit">5</text>
+    <text x="454" y="605" text-anchor="start" class="nodeTitle">Scientific review</text>
+    <text x="454" y="630" text-anchor="start" class="nodeSub">Test the claims and calculations</text>
+  </g>
+  <g class="node main" data-node="S8" aria-label="8. Delivery in Chat">
+    <rect x="390" y="752" width="340" height="79" rx="11" />
+    <circle cx="423" cy="791" r="17" />
+    <text x="423" y="797" text-anchor="middle" class="digit">8</text>
+    <text x="454" y="786" text-anchor="start" class="nodeTitle">Delivery in Chat</text>
+    <text x="454" y="811" text-anchor="start" class="nodeSub">Verify the text and references</text>
+  </g>
+  <g class="node done" data-node="D" aria-label="Complete or partial answer in Chat">
+    <rect x="390" y="884" width="340" height="50" rx="11" />
+    <text x="560" y="915" text-anchor="middle" class="nodeTitle">Complete or partial answer in Chat</text>
+  </g>
+  <g class="node seek" data-node="S3" aria-label="3. Checks for missing evidence">
+    <rect x="11" y="249" width="214" height="410" rx="11" />
+    <circle cx="118" cy="283" r="17" />
+    <text x="118" y="289" text-anchor="middle" class="digit">3</text>
+    <text x="118" y="331" text-anchor="middle" class="nodeTitle">Checks for</text>
+    <text x="118" y="355" text-anchor="middle" class="nodeTitle">missing evidence</text>
+    <text x="118" y="402" text-anchor="middle" class="nodeLabel">Before the draft</text>
+    <text x="118" y="429" text-anchor="middle" class="nodeSub">Up to three searches</text>
+    <text x="118" y="450" text-anchor="middle" class="nodeSub">in one round</text>
+    <text x="118" y="499" text-anchor="middle" class="nodeLabel">Writer and reviewer</text>
+    <text x="118" y="527" text-anchor="middle" class="nodeSub">Up to two further</text>
+    <text x="118" y="548" text-anchor="middle" class="nodeSub">enquiries between them</text>
+    <text x="118" y="595" text-anchor="middle" class="nodeSub">Search for new text or</text>
+    <text x="118" y="616" text-anchor="middle" class="nodeSub">reread existing lines.</text>
+  </g>
+  <g class="node edit" data-node="S6" aria-label="6. Corrections">
+    <rect x="901" y="390" width="198" height="269" rx="11" />
+    <circle cx="1000" cy="424" r="17" />
+    <text x="1000" y="430" text-anchor="middle" class="digit">6</text>
+    <text x="1000" y="470" text-anchor="middle" class="nodeTitle">Corrections</text>
+    <text x="1000" y="507" text-anchor="middle" class="nodeSub">Repair the format</text>
+    <text x="1000" y="528" text-anchor="middle" class="nodeSub">or references.</text>
+    <text x="1000" y="566" text-anchor="middle" class="nodeSub">Edit only the text</text>
+    <text x="1000" y="587" text-anchor="middle" class="nodeSub">the reviewer allows.</text>
+    <text x="1000" y="626" text-anchor="middle" class="nodeSub">Check the result.</text>
+  </g>
+  <g class="node seek" data-node="S7" aria-label="7. Review of Topic guidance">
+    <rect x="901" y="733" width="198" height="123" rx="11" />
+    <circle cx="1000" cy="767" r="17" />
+    <text x="1000" y="773" text-anchor="middle" class="digit">7</text>
+    <text x="1000" y="813" text-anchor="middle" class="nodeTitle">Review of</text>
+    <text x="1000" y="836" text-anchor="middle" class="nodeTitle">Topic guidance</text>
+  </g>
+</svg>

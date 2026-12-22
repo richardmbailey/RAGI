@@ -1,0 +1,17 @@
+* text=auto
+*.py text eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.csv text eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.min.js -text -diff
+**/runtime_manifests/** -text
+tests/fixtures/document_reconstruction/v1/golden/** -text
+# A reconstruction test compares this Markdown file byte for byte.
+tests/fixtures/document_reconstruction/v1/golden/born-digital-simple/document.md -text whitespace=-blank-at-eof
+examples/*.zip.xz.* binary

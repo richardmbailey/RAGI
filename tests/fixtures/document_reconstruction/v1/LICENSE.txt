@@ -1,0 +1,3 @@
+Super-RAG contained reconstruction fixtures
+
+These deterministic, wholly synthetic, synthetic fixtures are dedicated to the public domain under CC0 1.0.

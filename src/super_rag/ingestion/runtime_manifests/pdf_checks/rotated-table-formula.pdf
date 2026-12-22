@@ -1,0 +1,70 @@
+%PDF-1.4
+% Super-RAG synthetic CC0 fixture
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate 90 /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+5 0 obj
+<< /Length 429 >>
+stream
+BT
+/F1 12 Tf
+50 740 Td
+(SUPER-RAG SYNTHETIC LAYOUT FIXTURE) Tj
+0 -26 Td
+(Section 1 | Born-digital mixed layout) Tj
+0 -26 Td
+(Left column: ALPHA threshold is 17 units.) Tj
+0 -26 Td
+(Right column: BETA threshold is not 19 units.) Tj
+0 -26 Td
+(Table: Cohort A | 12 | stable ; Cohort B | 8 | review) Tj
+0 -26 Td
+(Formula: risk = events / observations) Tj
+0 -26 Td
+(Footnote 1: Values are invented and are not source guidance.) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Length 228 >>
+stream
+BT
+/F1 12 Tf
+50 740 Td
+(ROTATED PAGE - SYNTHETIC) Tj
+0 -26 Td
+(Form field: review_status = pending) Tj
+0 -26 Td
+(Reading order marker: SECOND-PAGE-A then SECOND-PAGE-B) Tj
+0 -26 Td
+(Diagram label: NODE-X points to NODE-Y) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000043 00000 n 
+0000000092 00000 n 
+0000000155 00000 n 
+0000000281 00000 n 
+0000000418 00000 n 
+0000000897 00000 n 
+0000001175 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1245
+%%EOF

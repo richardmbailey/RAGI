@@ -1,0 +1,88 @@
+"""Authoritative deterministic request-runtime primitives."""
+
+from super_rag.runtime.budget import (
+    BudgetExhaustedError,
+    BudgetLedger,
+    RequestBudget,
+    RunnerStage,
+)
+from super_rag.runtime.executor import (
+    AuthenticatedTemporalConflictAudit,
+    AuthenticatedTemporalConflictPolicy,
+    CancellationToken,
+    DeterministicRequestRunner,
+    DeterministicRunResult,
+    RequirementMaterialityRegistration,
+    RunnerRequest,
+    RunnerRoute,
+    RunnerStages,
+)
+from super_rag.runtime.protocols import RuntimeStageContext, RuntimeStageResult
+from super_rag.runtime.providers import (
+    AdaptedProviderResult,
+    ProviderCandidate,
+    ProviderExecutionError,
+    adapt_provider_observation,
+)
+from super_rag.runtime.settings import (
+    EffectiveConfiguration,
+    RuntimeSetting,
+    SettingSpec,
+    SettingState,
+    UnsupportedSettingError,
+    resolve_settings,
+)
+from super_rag.runtime.state import (
+    LEGAL_TRANSITIONS,
+    TERMINAL_TRANSITION_TABLE,
+    IllegalTransitionError,
+    RunnerCheckpoint,
+    RunnerEvent,
+    RunnerSnapshot,
+    RunnerState,
+    apply_transition,
+    new_snapshot,
+    replay_events,
+    terminal_state_for_outcome,
+    validate_transition,
+)
+
+__all__ = [
+    "LEGAL_TRANSITIONS",
+    "TERMINAL_TRANSITION_TABLE",
+    "AdaptedProviderResult",
+    "AuthenticatedTemporalConflictAudit",
+    "AuthenticatedTemporalConflictPolicy",
+    "BudgetExhaustedError",
+    "BudgetLedger",
+    "CancellationToken",
+    "DeterministicRequestRunner",
+    "DeterministicRunResult",
+    "EffectiveConfiguration",
+    "IllegalTransitionError",
+    "ProviderCandidate",
+    "ProviderExecutionError",
+    "RequestBudget",
+    "RequirementMaterialityRegistration",
+    "RunnerCheckpoint",
+    "RunnerEvent",
+    "RunnerRequest",
+    "RunnerRoute",
+    "RunnerSnapshot",
+    "RunnerStage",
+    "RunnerStages",
+    "RunnerState",
+    "RuntimeSetting",
+    "RuntimeStageContext",
+    "RuntimeStageResult",
+    "SettingSpec",
+    "SettingState",
+    "UnsupportedSettingError",
+    "adapt_provider_observation",
+    "apply_transition",
+    "new_snapshot",
+    "replay_events",
+    "resolve_settings",
+    "terminal_state_for_outcome",
+    "validate_transition",
+]

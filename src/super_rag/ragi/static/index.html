@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAGI</title>
+  <meta name="description" content="RAGI is a local source-grounded RAG-Wiki interface.">
+  <link rel="stylesheet" href="/static/styles.css?v=0.1.57">
+  <script src="/static/vendor/cytoscape-3.33.4.min.js"></script>
+  <script type="module" src="/static/app.js?v=0.1.106"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="app-header" class="app-header">
+    <header class="masthead">
+      <h1>RAGI</h1>
+      <button id="status-panel-open" class="status-panel-open pill-button" type="button" aria-haspopup="dialog" aria-controls="status-drawer" aria-expanded="false" aria-label="Status and settings: connecting" data-state="unknown"><span class="status-indicator" aria-hidden="true"></span><span>Status &amp; Settings</span></button>
+    </header>
+    <section id="pdf-tool-notice" class="pdf-tool-notice" aria-label="PDF tool notice" hidden>
+      <p id="pdf-tool-notice-message" role="status"></p>
+      <button id="pdf-tool-notice-settings" class="secondary-button" type="button">PDF tool settings</button>
+      <button id="pdf-tool-notice-dismiss" class="secondary-button" type="button">Dismiss</button>
+    </section>
+    <div id="primary-navigation" class="primary-navigation" data-active-view="documents">
+      <nav aria-label="Primary" role="tablist">
+        <button id="topics-tab" type="button" role="tab" aria-controls="topics" aria-selected="false" class="nav-button" data-view="topics">Topics</button>
+        <button id="documents-tab" type="button" role="tab" aria-controls="documents" aria-selected="true" class="nav-button active" data-view="documents">Documents</button>
+        <button id="wiki-tab" type="button" role="tab" aria-controls="wiki" aria-selected="false" class="nav-button" data-view="wiki">Wiki</button>
+        <button id="chat-tab" type="button" role="tab" aria-controls="chat" aria-selected="false" class="nav-button" data-view="chat">Chat</button>
+      </nav>
+      <button id="new-chat-session" type="button" class="secondary-button pill-button chat-nav-action" aria-label="New session">New <span class="new-session-label">session</span></button>
+    </div>
+  </div>
+  <main id="main-content">
+    <section id="topics" class="view" role="tabpanel" aria-labelledby="topics-tab" hidden>
+      <div class="topics-toolbar">
+        <div class="topics-toolbar-selection">
+          <div class="topics-help-anchor">
+            <button id="topics-help-button" type="button" class="topics-help-button"
+                    aria-label="Help with loading and selecting topics" aria-controls="topics-help"
+                    aria-expanded="false"><span aria-hidden="true">i</span></button>
+            <div id="topics-help" class="topics-help" hidden>
+              <p>Choose <strong>Modify topic</strong> to open a working copy for adding documents or making changes. RAGI also ticks that topic when it opens. Only one topic is active at a time.</p>
+              <p>For full-text Chat, tick one topic containing the papers you want to compare. Choose <strong>Ask selected topics</strong> and check the selected version in <strong>Chat</strong> before sending your question.</p>
+              <p>Use <strong>Save as topic</strong> to make new work selectable. Chat starts with the latest saved versions. Save changes before asking, or choose <strong>Include my edits</strong> if available.</p>
+            </div>
+          </div>
+          <div id="topic-project-selection" class="topic-project-selection" hidden>
+            <p id="topic-project-selection-count" class="guidance" role="status"></p>
+            <button id="ask-selected-projects" type="button" class="pill-button" disabled>Ask selected topics</button>
+          </div>
+        </div>
+        <button id="new-topic-work" type="button" class="secondary-button pill-button">New topic</button>
+      </div>
+      <p id="topic-import-note" class="guidance" role="status" hidden>RAGI is preparing your documents. You can save when preparation finishes.</p>
+      <p id="topics-status" class="guidance" role="status" aria-live="polite"></p>
+      <div class="topic-operation-progress" data-topic-operation-progress role="status" aria-live="polite" hidden>
+        <strong data-topic-progress-summary>Working on topic…</strong>
+        <progress data-topic-progress-bar></progress>
+        <span data-topic-progress-detail></span>
+      </div>
+      <div id="topic-library-grid" class="topic-library-grid" aria-busy="true"></div>
+    </section>
+    <section id="documents" class="view active" role="tabpanel" aria-labelledby="documents-tab">
+      <section id="knowledge-body-startup-guidance" class="repository-section" aria-labelledby="knowledge-body-startup-guidance-title" hidden>
+        <h3 id="knowledge-body-startup-guidance-title">Set up RAGI before adding documents</h3>
+        <p id="knowledge-body-startup-guidance-message" class="guidance" role="status" aria-live="polite"></p>
+        <button id="open-knowledge-body-initialization" type="button" class="secondary-button">Open Status &amp; Settings</button>
+      </section>
+      <section id="selected-topic-documents" class="repository-section" aria-labelledby="selected-documents-title" hidden>
+        <h3 id="selected-documents-title">Documents in selected topics</h3>
+        <div id="saved-document-groups"></div>
+      </section>
+      <p id="document-editing-status" class="guidance" role="status" hidden></p>
+      <form id="upload-form" class="drop-zone" aria-busy="false">
+        <label for="pdf-file"><strong>Add PDF documents</strong><span>Choose one or more files, or drop them here.</span></label>
+        <label for="pdf-extractor">PDF preparation</label>
+        <select id="pdf-extractor" name="extractor"><option value="" disabled selected>Loading preparation settings…</option><option value="original">Text and scan reader</option><option value="marker">Marker (local OCR)</option></select>
+        <input id="pdf-file" name="file" type="file" accept="application/pdf,.pdf" multiple>
+      </form>
+      <div id="upload-result" class="result" aria-live="polite"></div>
+      <section aria-labelledby="queue-title" class="repository-section">
+        <h3 id="queue-title">Processing queue</h3>
+        <p id="queue-progress-status" class="visually-hidden" role="status" aria-live="polite"></p>
+        <div id="queue"></div>
+      </section>
+      <section aria-labelledby="document-list-title" class="repository-section">
+        <div class="repository-heading">
+          <div>
+            <h3 id="document-list-title">Active documents</h3>
+            <dl id="summary" class="summary" aria-live="polite"></dl>
+          </div>
+        </div>
+        <p id="corpus-mutation-status" class="guidance" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Source leaves</th><th>Ingested</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody id="document-list"></tbody>
+          </table>
+        </div>
+        <button id="load-more-documents" type="button" hidden>Load more documents</button>
+        <p id="document-empty" class="guidance"></p>
+      </section>
+    </section>
+    <section id="wiki" class="view" role="tabpanel" aria-labelledby="wiki-tab" hidden>
+      <div id="wiki-scope-switch" class="segmented-control" role="group" aria-label="Wiki topics" hidden>
+        <button type="button" data-wiki-scope="active" aria-controls="active-wiki-scope" aria-pressed="true">Active topic</button>
+        <button type="button" data-wiki-scope="selected" aria-controls="selected-wiki" aria-pressed="false">Selected topics</button>
+      </div>
+      <div id="active-wiki-scope">
+      <div id="wiki-view-switch" class="segmented-control" role="group" aria-label="Wiki presentation">
+        <button type="button" data-wiki-view="list" aria-pressed="false">List</button>
+        <button type="button" data-wiki-view="graph" aria-pressed="true">Graph</button>
+      </div>
+      <p id="wiki-status" class="guidance" aria-live="polite"></p>
+      <div id="wiki-graph-view">
+        <div class="wiki-graph-layout">
+          <div id="wiki-graph" tabindex="0" aria-busy="false" aria-label="Verified wiki provenance graph. Use the keyboard node selector below for individual nodes."></div>
+          <div class="wiki-graph-options">
+            <fieldset class="wiki-filters">
+              <legend class="visually-hidden">Visible node types</legend>
+              <label><input type="checkbox" value="revision" checked> Questions</label>
+              <label><input type="checkbox" value="claim" checked> Claims</label>
+              <label><input type="checkbox" value="source_leaf" checked> Sources</label>
+            </fieldset>
+            <fieldset class="wiki-layout-options">
+              <legend>Layout</legend>
+              <label><input type="radio" name="wiki-overview-layout" value="rings" checked> Rings</label>
+              <label><input type="radio" name="wiki-overview-layout" value="clouds"> Clouds</label>
+              <label><input type="radio" name="wiki-overview-layout" value="semantic"> Semantic constellations</label>
+            </fieldset>
+          </div>
+        </div>
+        <div class="wiki-graph-footer">
+          <div class="wiki-node-selector">
+            <label for="wiki-node-select">Node list</label>
+            <select id="wiki-node-select"><option value="">Choose a graph node</option></select>
+          </div>
+          <button id="wiki-fit" type="button" class="pill-button wiki-fit-button">Fit graph</button>
+        </div>
+      </div>
+      <section id="wiki-list-view" class="repository-section" aria-labelledby="wiki-list-title">
+        <h3 id="wiki-list-title">Wiki entries</h3>
+        <div id="wiki-entry-list" class="entry-list" aria-busy="false"></div>
+      </section>
+      <form id="wiki-search" class="wiki-controls" role="search">
+        <label for="wiki-query">Find an entry</label>
+        <input id="wiki-query" type="search" autocomplete="off" placeholder="Search Wiki entries">
+        <button type="submit">Search</button>
+      </form>
+      </div>
+      <section id="selected-wiki" aria-label="Selected topics Wiki" hidden>
+        <button id="selected-wiki-back" type="button" class="secondary-button" hidden>Back to selected topics</button>
+        <p id="selected-wiki-status" class="guidance" role="status"></p>
+        <div id="selected-wiki-layout" class="selected-wiki-layout" hidden>
+          <div class="selected-wiki-plot">
+            <fieldset class="wiki-layout-options selected-wiki-layout-options">
+              <legend>Layout</legend>
+              <label><input type="radio" name="selected-wiki-overview-layout" value="rings" checked> Rings</label>
+              <label><input type="radio" name="selected-wiki-overview-layout" value="clouds"> Clouds</label>
+              <label><input type="radio" name="selected-wiki-overview-layout" value="semantic"> Semantic constellations</label>
+            </fieldset>
+            <p id="selected-wiki-semantic-status" class="guidance" aria-live="polite"></p>
+            <div id="selected-wiki-counts" aria-live="polite"></div>
+            <div id="selected-wiki-pages" hidden>
+              <button type="button" class="secondary-button" id="selected-wiki-previous">Previous page</button>
+              <span id="selected-wiki-page"></span>
+              <button type="button" class="secondary-button" id="selected-wiki-next">Next page</button>
+            </div>
+            <div id="selected-wiki-graph" aria-label="Graph of selected topics and their evidence connections"></div>
+            <div class="wiki-graph-footer">
+              <div class="wiki-node-selector">
+                <label for="selected-wiki-search">Find a node</label>
+                <input type="search" id="selected-wiki-search" placeholder="Text, type or Topic" autocomplete="off">
+              </div>
+              <div class="wiki-node-selector">
+                <label for="selected-wiki-node" id="selected-wiki-matches">Graph nodes</label>
+                <select id="selected-wiki-node" disabled><option value="">Choose a graph node</option></select>
+              </div>
+              <button id="selected-wiki-fit" type="button" class="pill-button wiki-fit-button">Fit graph</button>
+            </div>
+          </div>
+          <div class="selected-wiki-sidebar">
+            <div id="selected-wiki-summary"></div>
+            <div id="selected-wiki-details"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+    <section id="chat" class="view chat-shell" role="tabpanel" aria-labelledby="chat-tab" hidden>
+      <div class="chat-workspace-heading">
+        <h2 id="selected-chat-title" class="selected-chat-title">New chat</h2>
+        <button id="toggle-chat-sessions" type="button" class="secondary-button" aria-controls="chat-sessions-sidebar" aria-expanded="false">Chat history</button>
+      </div>
+      <aside id="chat-sessions-sidebar" class="chat-sessions-sidebar" aria-label="Saved chats">
+        <div class="chat-sessions-heading"><h2>Chats</h2><button id="sidebar-new-chat" type="button" class="secondary-button">New chat</button></div>
+        <p class="guidance chat-autosave-note">Conversations save automatically on this computer.</p>
+        <p id="chat-sessions-feedback" class="guidance" role="status" aria-live="polite"></p>
+        <ul id="chat-session-list" class="chat-session-list"></ul>
+        <button id="load-more-chat-sessions" type="button" class="secondary-button" hidden>Load more chats</button>
+        <button id="retry-chat-sessions" type="button" class="secondary-button" hidden>Reload chat list</button>
+      </aside>
+      <div class="chat-workspace">
+      <p id="chat-session-notice" class="guidance" role="status" aria-live="polite"></p>
+      <button id="load-earlier-chat-messages" type="button" class="secondary-button" hidden>Load earlier messages</button>
+      <p id="chat-session-status" class="visually-hidden" aria-live="polite">Loading saved session…</p>
+      <div id="chat-history" class="chat-history" aria-live="polite"></div>
+      <div id="active-chat-controls" class="active-chat-controls" hidden>
+        <div role="status" aria-live="polite"><strong id="chat-work-heading">RAGI is working on your question</strong><span id="active-chat-message"></span></div>
+        <form id="extend-chat-time" hidden>
+          <label for="extra-chat-minutes">Additional minutes</label>
+          <input id="extra-chat-minutes" type="number" min="1" max="60" step="1" value="5" required>
+          <button type="submit">Continue answer</button>
+          <span id="time-extension-feedback" role="status"></span>
+        </form>
+        <button id="cancel-chat-job" type="button" class="secondary-button" hidden>Stop</button>
+      </div>
+      <form id="chat-form">
+        <details id="chat-project-selection" class="chat-project-selection" hidden>
+          <summary>Topics for the next question <span id="chat-project-selection-summary"></span></summary>
+          <p id="chat-topic-selection-description" class="guidance"></p>
+          <fieldset id="chat-project-options">
+            <legend class="visually-hidden">Select topics for the next question</legend>
+            <div id="chat-project-checkboxes"></div>
+          </fieldset>
+        </details>
+        <div id="question-guidance" hidden></div>
+        <p id="full-text-chat-notice" class="guidance" hidden><strong id="chat-model-destination"></strong> Full-text Chat sends your question, titles and all permitted extracted text from one Topic to the selected model when it fits. For larger Topics, RAGI searches locally by meaning and keywords and sends the selected texts for writing and independent review. Enabled Topic guidance goes to the writer and a separate coverage check. Each question must make sense on its own.</p>
+        <p id="chat-topic-selection-guidance" class="guidance" role="status" hidden></p>
+        <div id="chat-model-notice" class="guidance" hidden>
+          <span id="chat-model-message" role="status"></span>
+          <button type="button" class="secondary-button" id="chat-model-recheck">Recheck sign-in</button>
+        </div>
+        <label for="question" class="visually-hidden">Question</label>
+        <div id="question-composer" class="question-composer">
+          <textarea id="question" required maxlength="20000" rows="4" placeholder="Ask a question about your documents…"></textarea>
+          <div class="question-composer-footer">
+            <div id="answer-detail-controls" class="answer-detail-controls" aria-describedby="answer-detail-status" aria-busy="true" data-answer-detail-capability="loading">
+              <label for="answer-detail" class="visually-hidden">Answer detail</label>
+              <select id="answer-detail" name="answer-detail" aria-describedby="answer-detail-status" disabled>
+                <option value="brief" disabled>Brief — Smallest complete direct answer</option>
+                <option value="standard" selected>Standard — Proportionate explanation</option>
+                <option value="expanded" disabled>Expanded — Fuller supported explanation</option>
+              </select>
+            </div>
+            <label for="chat-effort" class="chat-effort">Search effort
+              <select id="chat-effort">
+                <option value="standard" selected>Standard</option>
+                <option value="thorough">Thorough</option>
+              </select>
+            </label>
+            <div class="chat-actions">
+              <button type="submit" class="pill-button">Ask RAGI</button>
+            </div>
+          </div>
+        </div>
+        <p id="answer-detail-status" class="guidance answer-detail-status" role="status" aria-live="polite">Checking which answer details this application profile provides…</p>
+        <p id="chat-profile-guidance" class="guidance" hidden>Evidence settings need attention. Open Status &amp; Settings to resolve them before asking a question.</p>
+      </form>
+      </div>
+    </section>
+  </main>
+  <dialog id="document-recovery-dialog" class="decision-dialog document-recovery-dialog" aria-labelledby="document-recovery-title" aria-describedby="document-recovery-description">
+    <div class="document-recovery-heading"><h2 id="document-recovery-title">Not processed documents</h2><button id="close-document-recovery" type="button" class="secondary-button">Close</button></div>
+    <p id="document-recovery-description" class="guidance">Review the recorded reason for each file. A replacement should be a clean PDF of the same document. Originals and earlier attempts are preserved, and all normal safety checks still apply.</p>
+    <p id="document-recovery-status" role="status" aria-live="polite"></p>
+    <div id="document-recovery-list" aria-busy="false"></div>
+    <button id="load-more-unprocessed" type="button" class="secondary-button" hidden>Load more files</button>
+    <label for="recovery-pdf-file" class="visually-hidden">Choose replacement PDF</label>
+    <input id="recovery-pdf-file" type="file" accept="application/pdf,.pdf" aria-label="Choose replacement PDF" hidden>
+  </dialog>
+  <dialog id="delete-chat-dialog" class="decision-dialog" aria-labelledby="delete-chat-title" aria-describedby="delete-chat-description">
+    <h2 id="delete-chat-title">Delete this chat?</h2>
+    <p id="delete-chat-name"></p>
+    <p id="delete-chat-description">This removes the chat from your history and blocks reopening it here. Local audit records and their citations will be retained. Your documents and other chats stay unchanged.</p>
+    <p id="delete-chat-feedback" class="guidance" role="status" aria-live="polite"></p>
+    <div class="dialog-actions"><button id="cancel-delete-chat" type="button" class="secondary-button">Cancel</button><button id="confirm-delete-chat" type="button" class="danger-button">Delete chat</button></div>
+  </dialog>
+  <dialog id="topic-switch-dialog" class="decision-dialog" aria-labelledby="topic-switch-title">
+    <h2 id="topic-switch-title">Switch topic?</h2>
+    <p id="topic-switch-note">The current topic has unsaved changes. Choose what RAGI should do before switching.</p>
+    <fieldset>
+      <legend>Current changes</legend>
+      <label><input type="radio" name="topic-dirty-decision" value="save_current" checked> <span id="topic-switch-save-label">Save changes, then switch</span></label>
+      <label><input type="radio" name="topic-dirty-decision" value="discard_current"> Discard changes to the Recycle Bin</label>
+      <label><input type="radio" name="topic-dirty-decision" value="cancel"> Stay on the current topic</label>
+    </fieldset>
+    <div class="button-row dialog-actions">
+      <button id="cancel-topic-switch" type="button" class="secondary-button">Cancel</button>
+      <button id="confirm-topic-switch" type="button">Continue</button>
+    </div>
+  </dialog>
+  <dialog id="status-drawer" class="drawer status-drawer" aria-labelledby="status-drawer-title">
+    <button id="status-drawer-close" type="button" aria-label="Close status and settings">Close</button>
+    <h2 id="status-drawer-title">Status &amp; Settings</h2>
+    <section class="status-drawer-section" aria-labelledby="system-status-title">
+      <h3 id="system-status-title">System status</h3>
+      <p id="status-panel-summary" class="guidance">Connecting to RAGI…</p>
+      <div id="global-status" class="status" aria-live="polite">Connecting…</div>
+      <p id="status-action-feedback" role="status"></p>
+    </section>
+    <section class="status-drawer-section" aria-labelledby="passage-search-title">
+      <div class="chat-switch-control">
+        <h3 id="passage-search-title"><label for="passage-search">Passage-informed search</label></h3>
+        <span class="chat-switch-value" id="passage-search-value" aria-hidden="true">…</span>
+        <input id="passage-search" type="checkbox" role="switch" disabled
+               aria-describedby="passage-search-help passage-search-availability">
+      </div>
+      <p id="passage-search-help" class="guidance">This experiment lets the configured reasoning model read up to 20 original passages in one extra call. It can suggest one more round of searches within the same Topics. Checking new evidence can take more time and tokens.</p>
+      <p id="passage-search-availability" class="guidance"></p>
+      <p id="passage-search-status" role="status"></p>
+      <button id="reload-passage-search" type="button" class="secondary-button" hidden>Reload search setting</button>
+    </section>
+    <section class="status-drawer-section" aria-labelledby="additional-scientific-review-title">
+      <div class="chat-switch-control">
+        <h3 id="additional-scientific-review-title"><label for="additional-scientific-review">Additional scientific review</label></h3>
+        <span class="chat-switch-value" id="additional-scientific-review-value" aria-hidden="true">…</span>
+        <input id="additional-scientific-review" type="checkbox" role="switch" disabled
+               aria-describedby="additional-scientific-review-help additional-scientific-review-availability">
+      </div>
+      <p id="additional-scientific-review-help" class="guidance">After drafting, RAGI breaks your question into smaller questions to help the first reviewer spot missing evidence or explanations. This can take more time. RAGI checks the science and citations with either setting.</p>
+      <p id="additional-scientific-review-availability" class="guidance"></p>
+      <p id="additional-scientific-review-status" role="status"></p>
+      <button id="reload-additional-scientific-review" type="button" class="secondary-button" hidden>Reload review setting</button>
+    </section>
+    <section class="status-drawer-section" aria-labelledby="time-budgets-title">
+      <h3 id="time-budgets-title">Answer time budgets</h3>
+      <p class="guidance">Set how many minutes RAGI can spend reasoning on a new question before Chat asks for more time.</p>
+      <form id="time-budget-settings">
+        <fieldset disabled>
+          <legend class="visually-hidden">Reasoning time by answer detail and search effort</legend>
+          <table><thead><tr><th scope="col">Answer detail</th><th scope="col">Standard search</th><th scope="col">Thorough search</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Brief</th>
+                <td><input data-detail="brief" data-effort="standard" aria-label="Brief answer, standard search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+                <td><input data-detail="brief" data-effort="thorough" aria-label="Brief answer, thorough search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+              </tr>
+              <tr><th scope="row">Standard</th>
+                <td><input data-detail="standard" data-effort="standard" aria-label="Standard answer, standard search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+                <td><input data-detail="standard" data-effort="thorough" aria-label="Standard answer, thorough search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+              </tr>
+              <tr><th scope="row">Expanded</th>
+                <td><input data-detail="expanded" data-effort="standard" aria-label="Expanded answer, standard search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+                <td><input data-detail="expanded" data-effort="thorough" aria-label="Expanded answer, thorough search, minutes" type="number" min="1" max="60" step="1" inputmode="numeric"></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="guidance" id="time-budget-hint">Reading the model profile’s allowance…</p>
+          <div class="button-row">
+            <button type="submit" disabled>Save time budgets</button>
+            <button id="reset-time-budgets" type="button" class="secondary-button">Use profile defaults</button>
+          </div>
+        </fieldset>
+        <p class="guidance" role="status"></p>
+        <button id="reload-time-budgets" type="button" class="secondary-button" hidden>Reload saved values</button>
+      </form>
+    </section>
+    <section id="reasoning-settings" class="status-drawer-section" aria-labelledby="reasoning-title" hidden>
+      <h3 id="reasoning-title">Reasoning model</h3>
+      <p id="reasoning-current" class="guidance" aria-live="polite"></p>
+      <button id="reasoning-retry-settings" type="button" class="secondary-button" hidden>Reload model settings</button>
+      <label for="reasoning-provider">Provider</label>
+      <select id="reasoning-provider"><option value="codex-cli">Codex</option><option value="ollama">Ollama — on this computer</option><option value="openai-compatible">OpenAI-compatible API — hosted or local</option></select>
+      <label for="reasoning-model">Model</label>
+      <input id="reasoning-model" type="text" list="reasoning-model-list" maxlength="300" autocomplete="off" placeholder="Choose or enter a model name">
+      <datalist id="reasoning-model-list"></datalist>
+      <button id="reasoning-refresh" type="button" class="secondary-button" hidden>Refresh installed models</button>
+      <div id="reasoning-compatible-options" hidden>
+        <label for="reasoning-api-base">API base URL</label>
+        <input id="reasoning-api-base" type="url" maxlength="2000" autocomplete="off" spellcheck="false"
+               placeholder="https://api.openai.com/v1" aria-describedby="reasoning-url-hint">
+        <div class="button-row">
+          <button type="button" id="reasoning-local-base" class="secondary-button">Use localhost</button>
+          <button type="button" id="reasoning-openai-base" class="secondary-button">Use OpenAI</button>
+        </div>
+        <p class="guidance" id="reasoning-url-hint">Use the server’s base URL, including its API path. RAGI adds /chat/completions. Hosted services require HTTPS. On this Mac you can use localhost or a loopback address with the server’s port.</p>
+        <label for="reasoning-api-key">API key</label>
+        <input id="reasoning-api-key" type="password" autocomplete="off" maxlength="4096" spellcheck="false"
+               placeholder="Optional on this Mac" aria-describedby="reasoning-key-hint">
+        <p class="guidance" id="reasoning-key-hint">Enter a key for this provider only. RAGI keeps it in memory while running. After restarting RAGI, enter the key and check and apply the model again.</p>
+      </div>
+      <div id="reasoning-format-options" hidden>
+        <label for="reasoning-output-mode">Output format</label>
+        <select id="reasoning-output-mode">
+          <option value="schema">Request structured output</option>
+          <option value="prompt_json">JSON instructed in prompt</option>
+        </select>
+        <p class="guidance">If the server cannot enforce a schema, choose JSON instructed in prompt. RAGI checks the returned format in both modes.</p>
+      </div>
+      <div id="reasoning-local-options" hidden>
+        <label for="reasoning-endpoint">Ollama address on this computer</label>
+        <input id="reasoning-endpoint" type="text" value="http://127.0.0.1:11434" maxlength="2000" autocomplete="off">
+        <label for="reasoning-context">Context capacity</label>
+        <select id="reasoning-context">
+          <option value="4096">4,096 tokens</option>
+          <option value="8192">8,192 tokens</option><option value="16384">16,384 tokens</option>
+          <option value="32768" selected>32,768 tokens</option><option value="65536">65,536 tokens</option>
+          <option value="131072">131,072 tokens</option><option value="262144">262,144 tokens</option>
+        </select>
+        <p class="guidance">Smaller contexts use less memory but may not fit a question’s evidence. RAGI reports oversized requests instead of silently cutting their input.</p>
+      </div>
+      <p id="reasoning-privacy" class="guidance"></p>
+      <div class="button-row">
+        <button id="reasoning-check" type="button" class="secondary-button">Check model</button>
+        <button id="reasoning-apply" type="button" disabled>Apply model</button>
+      </div>
+      <p id="reasoning-status" class="guidance" role="status" aria-live="polite"></p>
+    </section>
+    <section id="pdf-tool-settings" class="status-drawer-section" aria-labelledby="pdf-tool-title">
+      <h3 id="pdf-tool-title" tabindex="-1">PDF tools</h3>
+      <fieldset id="pdf-methods" class="pdf-choices" disabled>
+        <legend>Default reader for new PDFs</legend>
+        <label><input type="radio" name="pdf-default-method" value="original" aria-describedby="pdf-original-help"> Text and scan reader</label>
+        <p id="pdf-original-help" class="guidance">Choose this for documents that are mostly text. It reads selectable text directly and recognises printed words on scanned pages.</p>
+        <label><input type="radio" name="pdf-default-method" value="marker" aria-describedby="pdf-marker-help pdf-marker-availability"> Marker</label>
+        <p id="pdf-marker-help" class="guidance">Uses a local model to recognise page layout and tables. Choose this for papers with columns or complex tables.</p>
+        <p id="pdf-marker-availability" class="guidance" hidden>Marker needs a separate local installation. Use the text and scan reader until Marker is set up on this computer.</p>
+      </fieldset>
+      <p class="guidance">You can override this choice for an upload in Documents.</p>
+      <p id="pdf-method-feedback" class="guidance" role="status"></p>
+      <fieldset id="pdf-tool-source" class="pdf-choices" disabled>
+        <legend>PDF tool versions for new imports</legend>
+        <label><input type="radio" name="pdf-tool-source" value="installed" aria-describedby="pdf-installed-help"> Use this computer’s current versions</label>
+        <p id="pdf-installed-help" class="guidance">Choose this for everyday use. When Poppler or Tesseract is updated on your computer, RAGI checks the update before using it for imports.</p>
+        <label><input type="radio" name="pdf-tool-source" value="tested" aria-describedby="pdf-tested-help pdf-tested-availability"> Use RAGI’s tested versions</label>
+        <p id="pdf-tested-help" class="guidance">If PDFs stop importing after an update, try this option. RAGI uses the previously tested copies on this computer. Other apps keep using their current versions.</p>
+        <p id="pdf-tested-availability" class="guidance" hidden>The copies RAGI tested are unavailable on this computer.</p>
+      </fieldset>
+      <p id="pdf-check-help" class="guidance">RAGI checks four sample PDFs on this computer. It looks for known words and checks the page counts in a text PDF, a scan and a rotated two-page document. It also checks that an encrypted PDF is flagged and set aside.</p>
+      <p id="pdf-tool-current" class="guidance">Reading PDF tool status…</p>
+      <ul id="pdf-tool-messages" class="guidance" hidden></ul>
+      <div id="pdf-tool-actions" class="button-row">
+        <button id="pdf-tool-check" type="button" class="secondary-button" aria-describedby="pdf-check-help">Test with sample PDFs</button>
+      </div>
+      <p id="pdf-tool-feedback" class="guidance" role="status"></p>
+    </section>
+    <section class="status-drawer-section" aria-labelledby="library-summary-title">
+      <h3 id="library-summary-title">Library summary</h3>
+      <dl id="status-summary" class="status-summary" aria-live="polite"></dl>
+      <p id="library-summary-scope" class="guidance" hidden>Counts include the latest saved version of each topic.</p>
+    </section>
+    <section id="reranker-setting" class="status-drawer-section" aria-labelledby="reranker-title" hidden>
+      <h3 id="reranker-title">Passage ranking</h3>
+      <label for="use-reranker"><input id="use-reranker" type="checkbox" role="switch"> Use local reranker</label>
+      <p class="guidance">Score retrieved passages again before answering. This can make searches slower.</p>
+      <p id="reranker-feedback" class="guidance" role="status"></p>
+      <div id="reranker-consent" hidden>
+        <p>Download Qwen3-Reranker-4B (about 8 GB of weights) and its runtime to this Mac?</p>
+        <button id="install-reranker" type="button">Install and enable</button>
+        <button id="cancel-reranker" type="button" class="secondary-button">Cancel</button>
+      </div>
+      <button id="retry-reranker" type="button" class="secondary-button" hidden>Retry setup</button>
+      <button id="forget-reranker" type="button" class="secondary-button" hidden>Keep reranker off</button>
+    </section>
+    <section id="learned-retrieval-panel" class="status-drawer-section learned-retrieval-panel" aria-labelledby="learned-retrieval-title" hidden>
+      <h3 id="learned-retrieval-title">Learned retrieval</h3>
+      <p id="learned-retrieval-guidance" class="guidance">RAGI automatically checks the configured local models and prepares document search.</p>
+      <ul id="learned-retrieval-status" class="learned-readiness-list" aria-live="polite" aria-busy="false"></ul>
+      <p id="learned-retrieval-message" class="guidance" role="status" aria-live="polite"></p>
+      <details class="learned-setup"><summary>Recovery and diagnostics</summary>
+        <button id="check-learned-provider" type="button" class="secondary-button">Recheck local models</button>
+        <section class="ollama-compatibility" aria-labelledby="ollama-compatibility-title">
+          <h4 id="ollama-compatibility-title">Ollama release compatibility</h4>
+          <dl id="ollama-compatibility-identities" class="chat-metadata" aria-live="polite">
+            <div><dt>Configured</dt><dd>Checking…</dd></div>
+            <div><dt>Installed</dt><dd>Checking…</dd></div>
+            <div><dt>Accepted</dt><dd>Checking…</dd></div>
+            <div><dt>Candidate</dt><dd>Not checked</dd></div>
+          </dl>
+          <p id="ollama-compatibility-status" class="guidance" role="status" aria-live="polite">Reading Ollama release information…</p>
+          <div class="button-row">
+            <button id="check-ollama-compatibility" type="button" class="secondary-button">Check installed Ollama</button>
+            <button id="accept-ollama-compatibility" type="button" hidden>Accept verified release</button>
+          </div>
+        </section>
+        <div id="learned-retrieval-actions" class="learned-actions"></div>
+        <dl id="learned-retrieval-commands" class="chat-metadata"></dl>
+      </details>
+    </section>
+    <section class="status-drawer-section" aria-labelledby="knowledge-body-title">
+      <h3 id="knowledge-body-title">Editing workspace</h3>
+      <p id="knowledge-body-status" class="guidance" aria-live="polite">Checking the active documents and Wiki…</p>
+      <details id="topic-version-details"><summary>Topic version details</summary><dl id="active-knowledge-body" class="chat-metadata"></dl></details>
+      <div id="knowledge-body-initialize" hidden>
+        <p>RAGI needs to start the current storage generation before documents or questions can be processed.</p>
+        <button id="initialize-knowledge-body" type="button" class="danger-button">Initialize clean body</button>
+      </div>
+      <div id="knowledge-body-controls" hidden>
+        <div id="save-knowledge-body-controls">
+          <label for="knowledge-body-name">Name for the first save</label>
+          <input id="knowledge-body-name" type="text" maxlength="200" autocomplete="off">
+          <button id="save-knowledge-body" type="button">Save body</button>
+          <p class="guidance" role="status" id="save-preparation-note" hidden>You can save when search preparation finishes.</p>
+        </div>
+        <details id="saved-topic-version-controls" open>
+          <summary>Open a topic version</summary>
+          <label for="saved-knowledge-body">Saved body version</label>
+          <select id="saved-knowledge-body"><option value="">Choose a saved body</option></select>
+          <div id="dirty-body-controls">
+            <label for="dirty-body-decision">If the current body has unsaved changes</label>
+            <select id="dirty-body-decision">
+              <option value="cancel">Cancel the switch</option>
+              <option value="save_current">Save changes, then switch</option>
+              <option value="discard_current">Discard changes to Recycle Bin</option>
+            </select>
+          </div>
+          <div class="button-row">
+            <button id="load-knowledge-body" type="button" class="secondary-button">Load selected body</button>
+            <button id="new-knowledge-body" type="button" class="secondary-button">New empty body</button>
+          </div>
+        </details>
+      </div>
+      <details id="knowledge-body-integrity" hidden>
+        <summary>Data integrity</summary>
+        <p class="guidance">This reads and authenticates all active local data. Large topics can take several minutes, and document or question work must be idle.</p>
+        <button id="check-knowledge-body-integrity" type="button" class="secondary-button">Check data integrity</button>
+        <p id="knowledge-body-integrity-status" class="guidance" role="status" aria-live="polite">Not checked in this session.</p>
+      </details>
+      <div id="knowledge-body-progress" hidden>
+        <label for="knowledge-body-progress-bar">Lifecycle progress</label>
+        <progress id="knowledge-body-progress-bar"></progress>
+        <output id="knowledge-body-progress-status" aria-live="polite"></output>
+        <button id="cancel-knowledge-body-operation" type="button" class="secondary-button">Cancel before commit</button>
+      </div>
+      <div id="corpus-reset-controls">
+        <p id="reset-corpus-guidance" class="guidance" hidden>Resetting removes every active document and clears derived Wiki and question-graph knowledge.</p>
+        <div class="destructive-controls">
+          <button id="reset-corpus" type="button" class="danger-button" hidden>Reset corpus</button>
+          <p id="reset-corpus-status" class="guidance" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+    <section id="wiki-settings" class="status-drawer-section" aria-labelledby="wiki-settings-title">
+      <h3 id="wiki-settings-title">Wiki</h3>
+      <p class="guidance">Remove the active Wiki and question graph while keeping the documents available.</p>
+      <div class="destructive-controls">
+        <button id="delete-wiki" class="danger-button" type="button" hidden>Delete Wiki</button>
+        <button id="wiki-settings-retry" type="button" class="secondary-button" hidden>Check Wiki status again</button>
+        <p id="wiki-delete-status" class="guidance" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="status-drawer-section expert-controls" aria-labelledby="expert-controls-title">
+      <details id="expert-settings"><summary id="expert-controls-title">Expert evaluation controls</summary>
+      <p class="guidance">These controls select an authenticated server profile. Evaluation profiles may deliberately reduce answer quality or prevent memory updates.</p>
+      <fieldset id="evidence-lane-controls" aria-describedby="evidence-profile-status evidence-profile-lock-status">
+        <legend>Evidence components</legend>
+        <label for="answer-memory-enabled"><input id="answer-memory-enabled" type="checkbox" checked> Verified answer memory</label>
+        <label for="graph-routing-enabled"><input id="graph-routing-enabled" type="checkbox" checked> Live question-graph routing</label>
+        <label for="fresh-retrieval-enabled"><input id="fresh-retrieval-enabled" type="checkbox" checked> Fresh document retrieval</label>
+        <label for="exact-memory-shortcut-enabled"><input id="exact-memory-shortcut-enabled" type="checkbox" checked> Exact-repeat answer shortcut</label>
+      </fieldset>
+      <p id="evidence-profile-status" class="profile-status" aria-live="polite">Loading the recommended evidence settings…</p>
+      <p id="evidence-profile-lock-status" class="guidance" role="status" aria-live="polite"></p>
+      <button id="restore-evidence-profile" type="button" class="secondary-button">Restore recommended settings</button>
+      </details>
+    </section>
+  </dialog>
+  <aside id="wiki-drawer" class="drawer" role="dialog" aria-modal="true" tabindex="-1" hidden aria-labelledby="drawer-title">
+    <button id="drawer-close" type="button" aria-label="Close wiki entry">Close</button>
+    <div id="drawer-content"></div>
+  </aside>
+</body>
+</html>

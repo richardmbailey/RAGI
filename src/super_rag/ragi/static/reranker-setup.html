@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local reranker setup · RAGI</title>
+</head>
+<body>
+  <main>
+    <h1>Local reranker setup</h1>
+    <p>The optional reranker changes the order of passages in ranked searches. Full-text Chat reads the eligible text in document order and does not need this model.</p>
+    <ol>
+      <li>In RAGI, open <strong>Status &amp; Settings</strong>, then <strong>Passage ranking</strong>.</li>
+      <li>Choose <strong>Use local reranker</strong>. If you want to download the Qwen3-Reranker-4B weights (about 8 GB) and the local runtime, choose <strong>Install and enable</strong>.</li>
+      <li>Keep RAGI open while it verifies the files and starts the service. Check its status before searching.</li>
+    </ol>
+    <p>If setup stops, check the available disk space and connection. Review the message before choosing <strong>Retry setup</strong> or <strong>Keep reranker off</strong>. The library stores setup logs under <code>models/qwen3-reranker-4b/</code>.</p>
+    <p>If you configured a separate local service, start the service and use <strong>Recheck local models</strong> under <strong>Recovery and diagnostics</strong>.</p>
+    <p>Close this tab to return to RAGI.</p>
+  </main>
+</body>
+</html>

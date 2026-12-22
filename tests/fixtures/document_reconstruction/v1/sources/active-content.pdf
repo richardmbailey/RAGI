@@ -1,0 +1,41 @@
+%PDF-1.4
+% Super-RAG synthetic CC0 fixture
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Names << /Java#53cript << /Names [(fixture-script) 6 0 R] >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 71 >>
+stream
+BT
+/F1 12 Tf
+50 740 Td
+(SYNTHETIC STRUCTURAL JAVASCRIPT FIXTURE) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /S /Java#53cript /J#53 (app.alert\(synthetic\)) >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000043 00000 n 
+0000000157 00000 n 
+0000000214 00000 n 
+0000000340 00000 n 
+0000000460 00000 n 
+0000000530 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+599
+%%EOF

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="source-sha256" content="637efe4aeef9b141eb2b60c2ded831b3da5717bbdf9799066f3dc79f658c923d">
+<title>How RAGI prepares and checks scientific answers · v0.1</title>
+<style>
+:root{--ink:#132f41;--base:#253c47;--main:#115958;--seek:#23548a;--edit:#92451d;--bg:#fafbf9;--muted:#536671;--paper:#fff;--rule:#d3dfdf;--pale:#edf6f2;--cold:#eef4fc;--warm:#fff4e9;--nav:#0f3041;--space:clamp(16px,3vw,52px);color-scheme:light;scroll-padding-top:80px}
+*{box-sizing:border-box}body{margin:0;color:var(--base);background:var(--bg);font:16px/1.59 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-rendering:optimizeLegibility}
+a{color:var(--seek);text-underline-offset:3px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e78c4a;outline-offset:3px}
+header{height:58px;display:flex;gap:20px;align-items:center;padding:0 var(--space);background:var(--nav);color:#fff;position:sticky;top:0;z-index:10}
+header a{font-size:20px;letter-spacing:.085em;font-weight:730;color:inherit;text-decoration:none}header small{font-weight:400;color:#bfdfdf;font-size:14px}
+header span{font-size:14px;letter-spacing:.03em;color:#b7dcdb}header details{margin-left:auto}header summary{cursor:pointer;list-style:none;font-size:14px;padding:8px 13px;border:1px solid #829ca5;border-radius:8px}header summary::-webkit-details-marker{display:none}header summary:after{content:"  ▾"}
+header nav{position:absolute;right:var(--space);top:53px;box-shadow:0 7px 26px #001b3022;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px;max-width:calc(100vw - 32px);max-height:calc(100svh - 80px);overflow-y:auto}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:3%;max-width:1520px;padding:0 var(--space);margin:auto}
+aside{align-self:start;position:sticky;top:85px;max-height:calc(100svh - 100px);overflow-y:auto;padding-right:3px}
+nav a{display:flex;gap:9px;align-items:baseline;font-size:14px;font-weight:510;text-decoration:none;color:var(--base);padding:10px 9px;border-radius:7px;line-height:1.38}nav span{min-width:18px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:640}nav a:hover,nav a[aria-current]{background:var(--pale);color:var(--main)}nav a[aria-current]{box-shadow:inset 3px 0 var(--main);font-weight:680}
+aside p{color:var(--muted);font-weight:670;letter-spacing:.12em;font-size:11px;margin:3px 0 12px 11px;text-transform:uppercase}
+aside .scope{font-size:13px;line-height:1.56;color:var(--muted);margin:20px 9px;padding-top:18px;border-top:1px solid var(--rule)}
+main{min-width:0;padding:26px 0 68px}h1,h2,h3{color:var(--ink);line-height:1.18;text-wrap:balance}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(32px,3.18vw,48px);letter-spacing:-.032em;margin:0 0 27px}
+h2{display:flex;gap:13px;align-items:center;font-size:clamp(23px,2vw,31px);letter-spacing:-.028em;font-weight:635;margin:0 0 12px}
+h2 span{display:grid;place-items:center;background:var(--main);color:var(--paper);font-weight:600;font-size:18px;min-width:35px;height:35px;border-radius:50%;font-variant-numeric:tabular-nums}
+h3,dt{font-size:18px;font-weight:650;line-height:1.31;margin:24px 0 7px;color:var(--ink)}
+p{margin:0 0 16px;text-wrap:pretty;overflow-wrap:anywhere}.lead{max-width:90ch;font-size:17px;margin-bottom:18px}
+section{border-top:1px solid var(--rule);padding:32px 0}#s0{border:0;padding-top:0}
+.key{display:flex;align-items:center;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted);padding:0 0 9px}
+.key span{display:flex;align-items:center;gap:7px}.key span:before{content:"";width:21px;border-top:3px solid currentColor}.key span:first-child{color:var(--main)}.key span:nth-child(2){color:var(--seek)}.key span:nth-child(3){color:var(--edit)}.key span:nth-child(3):before{border-top-style:dashed}.key i{margin-left:auto;font-style:normal}
+.map,.trace{border:1px solid var(--rule);border-radius:14px;background:var(--paper)}
+figure{margin:0}
+figcaption{margin-top:9px;color:var(--muted);font-size:14px;line-height:1.4}
+figcaption a{color:inherit;text-decoration:none}
+figcaption a:hover,figcaption a:focus-visible{text-decoration:underline}
+.atlas{display:block;width:100%;padding:9px;margin:auto;max-height:clamp(735px, calc(100svh - 105px), 950px)}
+.node{--colour:var(--main);--fill:var(--pale);cursor:pointer}
+.node.seek{--colour:var(--seek);--fill:var(--cold)}
+.node.edit{--colour:var(--edit);--fill:var(--warm)}
+.node rect{stroke:var(--colour);stroke-width:1.45;fill:var(--fill)}
+.node circle{fill:var(--colour)}
+.digit{fill:var(--paper);font-size:18px;font-weight:660}
+.nodeTitle{font-size:19px;letter-spacing:-.16px;font-weight:660;fill:var(--ink)}
+.nodeSub{font-size:16px;fill:var(--base)}
+.nodeLabel{font-size:17px;fill:var(--seek);font-weight:650}
+.node.done rect{fill:var(--main)}.node.done text{fill:var(--paper)}
+.edge{font-weight:570;font-size:16px}
+.atlas a:focus rect,.atlas a:hover rect{stroke-width:3px}
+.mobileMap{display:none}
+.top{display:inline-block;margin:22px 0 0;font-size:14px;text-decoration:none;font-weight:580;color:var(--seek)}
+.top:hover,.op a:hover,li a:hover{text-decoration:underline}
+.intro{max-width:82ch;margin-top:28px}
+.summary{max-width:95ch;color:var(--muted);font-size:15px;margin-bottom:26px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);gap:clamp(20px,2.5vw,36px);align-items:start}
+.trace{padding:12px 16px;font-size:15px}
+.junction{overflow-wrap:anywhere;line-height:1.45;border-radius:8px}
+.junction+.junction{margin-top:12px}
+.junction:target{box-shadow:0 0 0 2px var(--seek)}
+.op{display:flex;align-items:center;gap:11px;background:var(--pale);padding:10px 12px;color:var(--ink);font-weight:620;border-radius:7px}
+.op b,.step{display:inline-grid;align-content:center;justify-content:center;width:25px;height:25px;border-radius:50%;font-size:14px;flex:none}
+.op b{background:var(--main);color:var(--paper)}
+.op a{color:var(--main);text-decoration:none}
+.junction ul{list-style:none;padding:0;margin:5px 6px 0 24px;border-left:1px solid var(--rule)}
+.junction li{font-size:14px;padding:5px 0 5px 14px;color:var(--muted)}
+.junction li span{margin:0 3px;color:var(--base)}
+.junction li a{font-weight:610;text-decoration:none;line-height:1.4}
+.junction li a[href="#limits"]{color:var(--edit)}
+.step{background:var(--cold);font-variant-numeric:tabular-nums}
+.junction li a:hover,.step:focus-visible{color:var(--main);text-decoration:underline}
+.notes h3:first-child{margin-top:2px}
+details summary{cursor:pointer}
+.notes details{padding:10px 0;border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+.notes summary{font-weight:630;margin-bottom:12px}
+.notes ul{padding-left:20px}.notes code{font-size:12px;overflow-wrap:anywhere}
+#limits p{max-width:81ch}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e0eef4;--base:#d1dee4;--muted:#afc4cf;--bg:#0e1e28;--paper:#142933;--pale:#173635;--cold:#162f47;--warm:#3a2b21;--nav:#0a1b24;--rule:#38515c;--main:#88d9c5;--seek:#a6cfff;--edit:#ffbf8d}}
+@media(min-width:1230px){header details{display:none}}
+@media(max-width:1229px){aside{display:none}.layout{display:block;max-width:1140px}}
+@media(max-width:940px){
+ .atlas,.key{display:none}.mobileMap{display:grid;gap:15px;padding:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobileMap .junction{margin-top:0}.mobileMap .op{font-size:15px}.mobileMap ul{margin-left:10px}
+ .split{display:block}.trace{margin-bottom:24px}.notes{max-width:76ch}.layout{padding:0 18px}header>span{display:none}main{padding-top:24px}h1{margin-bottom:22px}
+}
+@media(max-width:630px){
+ .mobileMap{grid-template-columns:1fr}
+ header{gap:11px}header small{font-size:12px}header summary{padding:9px;font-size:13px}
+ h1{font-size:29px}section{padding:24px 0}.lead{font-size:16px}.trace{padding:12px}
+ .junction ul{margin-left:12px}.junction li{padding-left:10px}nav a{min-height:42px}header details{min-width:0}
+}
+@page{margin:14mm}
+@media print{
+ :root{color-scheme:light;--ink:#132f41;--base:#253c47;--main:#115958;--seek:#23548a;--edit:#92451d;--bg:#fff;--muted:#465b66;--paper:#fff;--rule:#ccd7d7;--pale:#edf6f2;--cold:#eef4fc;--warm:#fff4e9}
+ header,aside,.top,.key i,.notes details{display:none}.layout{display:block;padding:0}main{padding:0}
+ section{break-before:page;border:0;padding:0}#s0{break-before:auto}
+ .atlas{display:block;max-height:50vh;padding:3px}
+ figcaption{font-size:9pt;margin-top:7px}
+ .mobileMap{display:none}.split{display:grid;gap:18px;grid-template-columns:1fr 1.43fr}
+ body,.lead,.summary{font-size:9.8pt;line-height:1.34}.lead,p,.summary{margin-bottom:9px}
+ .intro{max-width:none;display:grid;gap:0 17px;grid-template-columns:1fr 1.43fr;margin-top:7px}
+ .intro h3,.intro p{grid-column:2}.intro h3:first-child,.intro h3:first-child+p{grid-column:1}
+ .intro h3{grid-row:1}.intro h3+p{grid-row:2}
+ .trace{font-size:9.5pt;padding:6px}.op{padding:6px}
+ .junction li{font-size:9pt;padding:3px 0 3px 8px}.junction ul{margin:4px 0 0 12px}
+ .op b,.step{width:18px;height:18px;font-size:9pt}
+ h1{font-size:19pt;margin-bottom:13px}h2{font-size:16pt}h3{font-size:11pt;margin:12px 0 5px;break-after:avoid}
+ .junction,.op,li,p{break-inside:avoid}*{print-color-adjust:exact}
+}
+
+</style>
+</head>
+<body>
+<header><a href="#s0">RAGI</a><small>v0.1</small><span>Full-text Chat · One selected Topic</span><details><summary>Sections</summary><nav aria-label="Sections"><a href="#s0"><span>0</span>From question to answer</a>
+<a href="#s1"><span>1</span>Question and Topic</a>
+<a href="#s2"><span>2</span>Selection of evidence</a>
+<a href="#s3"><span>3</span>Checks for missing evidence</a>
+<a href="#s4"><span>4</span>Draft and references</a>
+<a href="#s5"><span>5</span>Scientific review</a>
+<a href="#s6"><span>6</span>Corrections</a>
+<a href="#s7"><span>7</span>Review of Topic guidance</a>
+<a href="#s8"><span>8</span>Delivery in Chat</a>
+<a href="#limits"><span>+</span>How failures are handled</a></nav></details></header><div class="layout"><aside><p>Answering a question</p><nav aria-label="Stages"><a href="#s0"><span>0</span>From question to answer</a>
+<a href="#s1"><span>1</span>Question and Topic</a>
+<a href="#s2"><span>2</span>Selection of evidence</a>
+<a href="#s3"><span>3</span>Checks for missing evidence</a>
+<a href="#s4"><span>4</span>Draft and references</a>
+<a href="#s5"><span>5</span>Scientific review</a>
+<a href="#s6"><span>6</span>Corrections</a>
+<a href="#s7"><span>7</span>Review of Topic guidance</a>
+<a href="#s8"><span>8</span>Delivery in Chat</a>
+<a href="#limits"><span>+</span>How failures are handled</a></nav></aside><main><h1>How RAGI prepares and checks scientific answers</h1>
+<section id="s0"><h2><span>0</span>From question to answer</h2>
+<p class="lead">Chat answers from the permitted text of one Topic. It reads all that text when it fits. For a larger collection, RAGI searches locally and gives the writer a selection. The reviewer checks the proposed answer against that reading and the passages cited for each paragraph.</p>
+<p class="summary">The shortest route goes through stages 1, 2, 4, 5 and 8. Stage 3 investigates missing evidence. Stage 6 corrects a draft. Stage 7 checks how the answer addresses any Topic guidance. A draft that cannot be verified stays out of Chat.</p>
+<div class="key"><span>Usual route</span><span>Evidence and guidance</span><span>Corrections</span><i>Select a stage for details</i></div>
+<figure><div class="map"><svg class="atlas" viewBox="0 0 1128 946" role="group" aria-label="From question to answer. Select any numbered stage to read its decisions.">
+<defs>
+<marker id="tip-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path fill="var(--main)" d="M0,0 L10,5 L0,10 Z"/></marker>
+<marker id="tip-seek" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path fill="var(--seek)" d="M0,0 L10,5 L0,10 Z"/></marker>
+<marker id="tip-edit" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path fill="var(--edit)" d="M0,0 L10,5 L0,10 Z"/></marker>
+<marker id="tip-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto"><path fill="var(--muted)" d="M0,0 L10,5 L0,10 Z"/></marker>
+</defs>
+<g class="route" data-from="Q" data-to="S1"><path d="M560 58 V111" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="575" y="91" class="edge" fill="var(--main)" text-anchor="start">Submit</text></g>
+<g class="route" data-from="S1" data-to="S2"><path d="M560 194 V246" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="575" y="227" class="edge" fill="var(--main)" text-anchor="start">Topic verified</text></g>
+<g class="route" data-from="S2" data-to="S4"><path d="M560 329 V387" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="575" y="366" class="edge" fill="var(--main)" text-anchor="start">Reading ready</text></g>
+<g class="route" data-from="S4" data-to="S5"><path d="M560 488 V558" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="575" y="531" class="edge" fill="var(--main)" text-anchor="start">References ready</text></g>
+<g class="route" data-from="S5" data-to="S8"><path d="M479 659 V749" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="460" y="711" class="edge" fill="var(--main)" text-anchor="end">Approved without guidance</text></g>
+<g class="route" data-from="S8" data-to="D"><path d="M560 831 V881" fill="none" stroke="var(--main)" stroke-width="2.35" marker-end="url(#tip-main)" stroke-linejoin="round"/><text x="575" y="864" class="edge" fill="var(--main)" text-anchor="start">Message verified</text></g>
+<g class="route" data-from="S2" data-to="S3"><path d="M390 293 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="306" y="280" class="edge" fill="var(--seek)" text-anchor="middle">Check for gaps</text></g>
+<g class="route" data-from="S4" data-to="S3"><path d="M390 418 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="306" y="406" class="edge" fill="var(--seek)" text-anchor="middle">Writer asks</text></g>
+<g class="route" data-from="S3" data-to="S4"><path d="M225 469 H387" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="306" y="457" class="edge" fill="var(--seek)" text-anchor="middle">Draft or check</text></g>
+<g class="route" data-from="S5" data-to="S3"><path d="M390 588 H228" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="306" y="576" class="edge" fill="var(--seek)" text-anchor="middle">Reviewer asks</text></g>
+<g class="route" data-from="S3" data-to="S5"><path d="M225 639 H387" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="306" y="627" class="edge" fill="var(--seek)" text-anchor="middle">Resume review</text></g>
+<g class="route" data-from="S4" data-to="S6"><path d="M730 418 H898" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4"/><text x="815" y="406" class="edge" fill="var(--edit)" text-anchor="middle">Format or links</text></g>
+<g class="route" data-from="S6" data-to="S4"><path d="M901 469 H733" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4"/><text x="815" y="457" class="edge" fill="var(--edit)" text-anchor="middle">Recheck changes</text></g>
+<g class="route" data-from="S5" data-to="S6"><path d="M730 588 H898" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4"/><text x="815" y="576" class="edge" fill="var(--edit)" text-anchor="middle">Correction needed</text></g>
+<g class="route" data-from="S6" data-to="S5"><path d="M901 639 H733" fill="none" stroke="var(--edit)" stroke-width="2.35" marker-end="url(#tip-edit)" stroke-linejoin="round" stroke-dasharray="7 4"/><text x="815" y="627" class="edge" fill="var(--edit)" text-anchor="middle">Request wider edit</text></g>
+<g class="route" data-from="S5" data-to="S7"><path d="M647 659 V710 H1000 V730" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="825" y="697" class="edge" fill="var(--seek)" text-anchor="middle">Approved with guidance</text></g>
+<g class="route" data-from="S7" data-to="S8"><path d="M901 803 H733" fill="none" stroke="var(--seek)" stroke-width="2.35" marker-end="url(#tip-seek)" stroke-linejoin="round"/><text x="815" y="791" class="edge" fill="var(--seek)" text-anchor="middle">Approved version</text></g>
+<g class="route" data-from="D" data-to="S1"><path d="M730 909 H1117 V154 H733" fill="none" stroke="var(--muted)" stroke-width="2.35" marker-end="url(#tip-muted)" stroke-linejoin="round"/><text x="913" y="141" class="edge" fill="var(--muted)" text-anchor="middle">New question</text></g>
+<a class="node main" data-node="Q" href="#s1" aria-label="Research question">
+<rect x="390" y="12" width="340" height="46" rx="11"/>
+<text x="560" y="41" text-anchor="middle" class="nodeTitle">Research question</text>
+</a>
+<a class="node main" data-node="S1" href="#s1" aria-label="1. Question and Topic">
+<rect x="390" y="114" width="340" height="80" rx="11"/>
+<circle cx="423" cy="154" r="17"/>
+<text x="423" y="160" text-anchor="middle" class="digit">1</text>
+<text x="454" y="149" text-anchor="start" class="nodeTitle">Question and Topic</text>
+<text x="454" y="174" text-anchor="start" class="nodeSub">Verify the selected version</text>
+</a>
+<a class="node main" data-node="S2" href="#s2" aria-label="2. Selection of evidence">
+<rect x="390" y="249" width="340" height="80" rx="11"/>
+<circle cx="423" cy="289" r="17"/>
+<text x="423" y="295" text-anchor="middle" class="digit">2</text>
+<text x="454" y="284" text-anchor="start" class="nodeTitle">Selection of evidence</text>
+<text x="454" y="309" text-anchor="start" class="nodeSub">Read in full or search locally</text>
+</a>
+<a class="node main" data-node="S4" href="#s4" aria-label="4. Draft and references">
+<rect x="390" y="390" width="340" height="98" rx="11"/>
+<circle cx="423" cy="439" r="17"/>
+<text x="423" y="445" text-anchor="middle" class="digit">4</text>
+<text x="454" y="434" text-anchor="start" class="nodeTitle">Draft and references</text>
+<text x="454" y="459" text-anchor="start" class="nodeSub">Link paragraphs to cited lines</text>
+</a>
+<a class="node main" data-node="S5" href="#s5" aria-label="5. Scientific review">
+<rect x="390" y="561" width="340" height="98" rx="11"/>
+<circle cx="423" cy="610" r="17"/>
+<text x="423" y="616" text-anchor="middle" class="digit">5</text>
+<text x="454" y="605" text-anchor="start" class="nodeTitle">Scientific review</text>
+<text x="454" y="630" text-anchor="start" class="nodeSub">Test the claims and calculations</text>
+</a>
+<a class="node main" data-node="S8" href="#s8" aria-label="8. Delivery in Chat">
+<rect x="390" y="752" width="340" height="79" rx="11"/>
+<circle cx="423" cy="791" r="17"/>
+<text x="423" y="797" text-anchor="middle" class="digit">8</text>
+<text x="454" y="786" text-anchor="start" class="nodeTitle">Delivery in Chat</text>
+<text x="454" y="811" text-anchor="start" class="nodeSub">Verify the text and references</text>
+</a>
+<a class="node done" data-node="D" href="#s8" aria-label="Complete or partial answer in Chat">
+<rect x="390" y="884" width="340" height="50" rx="11"/>
+<text x="560" y="915" text-anchor="middle" class="nodeTitle">Complete or partial answer in Chat</text>
+</a>
+<a class="node seek" data-node="S3" href="#s3" aria-label="3. Checks for missing evidence">
+<rect x="11" y="249" width="214" height="410" rx="11"/>
+<circle cx="118" cy="283" r="17"/>
+<text x="118" y="289" text-anchor="middle" class="digit">3</text>
+<text x="118" y="331" text-anchor="middle" class="nodeTitle">Checks for</text>
+<text x="118" y="355" text-anchor="middle" class="nodeTitle">missing evidence</text>
+<text x="118" y="402" text-anchor="middle" class="nodeLabel">Before the draft</text>
+<text x="118" y="429" text-anchor="middle" class="nodeSub">Up to three searches</text>
+<text x="118" y="450" text-anchor="middle" class="nodeSub">in one round</text>
+<text x="118" y="499" text-anchor="middle" class="nodeLabel">Writer and reviewer</text>
+<text x="118" y="527" text-anchor="middle" class="nodeSub">Up to two further</text>
+<text x="118" y="548" text-anchor="middle" class="nodeSub">enquiries between them</text>
+<text x="118" y="595" text-anchor="middle" class="nodeSub">Search for new text or</text>
+<text x="118" y="616" text-anchor="middle" class="nodeSub">reread existing lines.</text>
+</a>
+<a class="node edit" data-node="S6" href="#s6" aria-label="6. Corrections">
+<rect x="901" y="390" width="198" height="269" rx="11"/>
+<circle cx="1000" cy="424" r="17"/>
+<text x="1000" y="430" text-anchor="middle" class="digit">6</text>
+<text x="1000" y="470" text-anchor="middle" class="nodeTitle">Corrections</text>
+<text x="1000" y="507" text-anchor="middle" class="nodeSub">Repair the format</text>
+<text x="1000" y="528" text-anchor="middle" class="nodeSub">or references.</text>
+<text x="1000" y="566" text-anchor="middle" class="nodeSub">Edit only the text</text>
+<text x="1000" y="587" text-anchor="middle" class="nodeSub">the reviewer allows.</text>
+<text x="1000" y="626" text-anchor="middle" class="nodeSub">Check the result.</text>
+</a>
+<a class="node seek" data-node="S7" href="#s7" aria-label="7. Review of Topic guidance">
+<rect x="901" y="733" width="198" height="123" rx="11"/>
+<circle cx="1000" cy="767" r="17"/>
+<text x="1000" y="773" text-anchor="middle" class="digit">7</text>
+<text x="1000" y="813" text-anchor="middle" class="nodeTitle">Review of</text>
+<text x="1000" y="836" text-anchor="middle" class="nodeTitle">Topic guidance</text>
+</a>
+</svg><div class="mobileMap"><div id="s0-Q" class="junction"><div class="op"><a href="#s1">Research question</a></div><ul><li>Submit <span aria-hidden="true">→</span> <a href="#s1">1. Question and Topic</a></li></ul></div>
+<div id="s0-S1" class="junction"><div class="op"><a href="#s1">1. Question and Topic</a></div><ul><li>Topic verified <span aria-hidden="true">→</span> <a href="#s2">2. Selection of evidence</a></li></ul></div>
+<div id="s0-S2" class="junction"><div class="op"><a href="#s2">2. Selection of evidence</a></div><ul><li>Reading ready <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li><li>Check for gaps <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li></ul></div>
+<div id="s0-S3" class="junction"><div class="op"><a href="#s3">3. Checks for missing evidence</a></div><ul><li>Draft or check <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li><li>Resume review <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li></ul></div>
+<div id="s0-S4" class="junction"><div class="op"><a href="#s4">4. Draft and references</a></div><ul><li>Writer asks <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li><li>References ready <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li><li>Format or links <span aria-hidden="true">→</span> <a href="#s6">6. Corrections</a></li></ul></div>
+<div id="s0-S5" class="junction"><div class="op"><a href="#s5">5. Scientific review</a></div><ul><li>Reviewer asks <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li><li>Correction needed <span aria-hidden="true">→</span> <a href="#s6">6. Corrections</a></li><li>Approved without guidance <span aria-hidden="true">→</span> <a href="#s8">8. Delivery in Chat</a></li><li>Approved with guidance <span aria-hidden="true">→</span> <a href="#s7">7. Review of Topic guidance</a></li></ul></div>
+<div id="s0-S6" class="junction"><div class="op"><a href="#s6">6. Corrections</a></div><ul><li>Recheck changes <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li><li>Request wider edit <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li></ul></div>
+<div id="s0-S7" class="junction"><div class="op"><a href="#s7">7. Review of Topic guidance</a></div><ul><li>Approved version <span aria-hidden="true">→</span> <a href="#s8">8. Delivery in Chat</a></li></ul></div>
+<div id="s0-S8" class="junction"><div class="op"><a href="#s8">8. Delivery in Chat</a></div><ul><li>Message verified <span aria-hidden="true">→</span> <a href="#s8">Complete or partial answer in Chat</a></li></ul></div>
+<div id="s0-D" class="junction"><div class="op"><a href="#s8">Complete or partial answer in Chat</a></div><ul><li>New question <span aria-hidden="true">→</span> <a href="#s1">1. Question and Topic</a></li></ul></div></div></div>
+<figcaption><a href="#limits">If RAGI cannot continue at any stage, Chat displays a message in place of an answer.</a></figcaption></figure>
+<div class="intro"><h3>What the progress diagram shows</h3>
+<p>The <strong>Evidence Explorer</strong> shows each step as it happens. <strong>Review</strong> can appear again after <strong>Revise</strong>. A completed step means that the operation finished. Only the final checks establish that Chat can display the answer.</p>
+<h3>An example from Energy supply and infrastructure</h3>
+<p>To check an answer about methane emissions in Mexico, open PDF pages 4, 5, 7 and 8 of the aircraft study (a025). Distinguish the net offshore estimate of 2,800 kg of methane per hour, after allowing for upwind flux, from the onshore oil and gas estimate of 29,000 kg per hour.</p></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s1"><h2><span>1</span>Question and Topic</h2>
+<p class="lead">When you ask a question, RAGI records which version of the Topic to read and which settings apply. The selected reasoning model may receive the question, source text and active guidance several times.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Question and Topic"><div id="s1-A0" class="junction"><div class="op"><b>A</b> Check the question and Topic</div><ul><li>One Topic <span aria-hidden="true">→</span> <a class="step" href="#s1-A1" aria-label="B. Record the version, guidance and review setting" title="Record the version, guidance and review setting">B</a></li><li>Invalid selection <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s1-A1" class="junction"><div class="op"><b>B</b> Record the version, guidance and review setting</div><ul><li>Settings recorded <span aria-hidden="true">→</span> <a class="step" href="#s1-A2" aria-label="C. Check access, indexes and model" title="Check access, indexes and model">C</a></li></ul></div>
+<div id="s1-A2" class="junction"><div class="op"><b>C</b> Check access, indexes and model</div><ul><li>Topic verified <span aria-hidden="true">→</span> <a href="#s2">2. Selection of evidence</a></li><li>Cannot open <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div></div><div class="notes"><h3>Which documents are available</h3>
+<p>Use one saved Topic or its eligible working copy. Save changes or select <strong>Include my edits</strong> when offered. The document version, access rules, guidance revision and <strong>Additional scientific review</strong> setting apply to this question. Ask a self-contained question. Saved chats remain available to you, but the writer starts a fresh reading.</p>
+<h3>What RAGI prepares locally</h3>
+<p>When preparing a Topic, RAGI records the extracted text and its locations. It builds keyword and semantic indexes of paragraphs. The prepared examples already contain these indexes. At <strong>Open Topic</strong>, RAGI checks the selected version and its indexes. An unavailable index can prevent a question even if the papers are short.</p>
+<p>The reading can include captions, text about figures and recoverable table text. Chat cannot infer values from the image of a graph. A reading of the whole extracted text can still omit material that the PDF reader missed. The Wiki lets you inspect saved links across Topics. Chat selects evidence directly from the permitted documents and saves the result in Chat.</p>
+<h3>Which model does the work</h3>
+<p>The default is GPT-6.2 Sol through Codex CLI at high reasoning effort. You can choose a checked OpenAI-compatible service or a local Ollama model in <strong>Status &amp; Settings</strong>. The same choice applies to writing, review and correction. Each task has its own instructions and inputs. The application disables Codex tools and offers no web search to the model. Check how any server you choose handles the supplied material.</p><details><summary>Instructions and code</summary><p>By default, cli.py enables full-text Chat for the standard launcher. The runtime records the question settings and saved_project_search.py calls primary_text.answer. In transport.py, ROLES defines seven tasks. The separate plan function requests questions for the first review in stage 5. The boundary checks in science.py separate the instructions, question, preferences, working material and original text.</p><ul><li><code>run.sh</code></li><li><code>src/super_rag/ragi/cli.py</code></li><li><code>src/super_rag/ragi/runtime.py</code></li><li><code>src/super_rag/ragi/chat_sources.py</code></li><li><code>src/super_rag/ragi/chat_switches.py</code></li><li><code>src/super_rag/ragi/saved_project_search.py</code></li><li><code>src/super_rag/ragi/primary_text.py</code></li><li><code>src/super_rag/ingestion/worker_core.py</code></li><li><code>src/super_rag/ragi/reasoning_settings.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/transport.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/semantic/codex_cli.py</code></li><li><code>src/super_rag/semantic/openai_compatible.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s2"><h2><span>2</span>Selection of evidence</h2>
+<p class="lead">RAGI first checks how much text the model can read. The limits apply to one answer. A Topic can contain many more papers.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Selection of evidence"><div id="s2-A0" class="junction"><div class="op"><b>A</b> Does all permitted text fit?</div><ul><li>Yes, use it all <span aria-hidden="true">→</span> <a class="step" href="#s2-A3" aria-label="D. Verify text, locations and permissions" title="Verify text, locations and permissions">D</a></li><li>Search required <span aria-hidden="true">→</span> <a class="step" href="#s2-A1" aria-label="B. Rank paragraphs by meaning and keyword" title="Rank paragraphs by meaning and keyword">B</a></li></ul></div>
+<div id="s2-A1" class="junction"><div class="op"><b>B</b> Rank paragraphs by meaning and keyword</div><ul><li>Matches available <span aria-hidden="true">→</span> <a class="step" href="#s2-A2" aria-label="C. Select matches and surrounding text" title="Select matches and surrounding text">C</a></li><li>No usable search <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s2-A2" class="junction"><div class="op"><b>C</b> Select matches and surrounding text</div><ul><li>Selection fits <span aria-hidden="true">→</span> <a class="step" href="#s2-A3" aria-label="D. Verify text, locations and permissions" title="Verify text, locations and permissions">D</a></li><li>No match fits <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s2-A3" class="junction"><div class="op"><b>D</b> Verify text, locations and permissions</div><ul><li>Reading ready <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li><li>Check for gaps <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li><li>No verified text <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div></div><div class="notes"><h3>When the whole Topic fits</h3>
+<p>A reading can include up to 26 documents and 180,000 source characters including titles. The scientific request has a limit of 300,000 bytes of text encoded in UTF-8. For selection, RAGI reserves 48,000 bytes plus the length of the question for material outside the reading. Later drafts and checks still have to fit. If the permitted text fits, RAGI skips the ranking and initial gap check.</p>
+<h3>When a selection is necessary</h3>
+<p><strong>Semantic search</strong> compares the meaning of the question with indexed paragraphs. <strong>Keyword search</strong> ranks matching terms using a method called BM25. Both run locally. RAGI searches the complete question first. It can also search up to three distinct parts that you wrote, separated by line breaks or by a question mark and whitespace. A part must contain at least three words.</p>
+<p>At <strong>Select texts</strong>, RAGI tries to include the leading matches from each search before adding context. RAGI tries a matching page for each paper, then complete papers with a high ranking. It considers other matching pages, opening pages and neighbouring pages as space permits. The optional passage reranker does not reorder this reading.</p>
+<h3>How RAGI leaves room for methods</h3>
+<p>If a selection uses more than three quarters of the character allowance and leaves a paper incomplete, RAGI can defer likely bibliography pages in otherwise complete papers. It keeps the page headed References or Bibliography. On successive pages it looks for at least five lines with publication dates, comprising at least a quarter of the lines. A new heading or an interruption ends the sequence. A ranked hit in the sequence protects it. This estimate can be wrong. The text remains searchable.</p>
+<h3>What reaches the writer</h3>
+<p>At <strong>Read texts</strong>, RAGI checks the original wording, source identity, version, location and permission. The model sees document letters, file names, page numbers and numbered lines in source order. Gaps in the numbers indicate omitted lines. Finding a paper does not guarantee that its methods reach the writer.</p><details><summary>Instructions and code</summary><p>In topic_retrieval.py, find compares the complete reading with the limits. The functions questions, rank, select and reserve_context prepare a selection. In primary_text.py, _admit_originals verifies either reading. SEARCH_NOTE in reading.py warns the model when the selection may be incomplete.</p><ul><li><code>src/super_rag/ragi/topic_retrieval.py</code></li><li><code>src/super_rag/ragi/primary_text.py</code></li><li><code>src/super_rag/ragi/original_table_text.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/reading.py</code></li><li><code>src/super_rag/retrieval/answer_detail.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s3"><h2><span>3</span>Checks for missing evidence</h2>
+<p class="lead">A result may depend on a definition, comparison group or time interval elsewhere in a paper. RAGI can search for that detail or ask the model to examine text it already has.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Checks for missing evidence"><div id="s3-A0" class="junction"><div class="op"><b>A</b> Identify the missing detail and its purpose</div><ul><li>Search possible <span aria-hidden="true">→</span> <a class="step" href="#s3-A1" aria-label="B. Search a paper or the permitted Topic" title="Search a paper or the permitted Topic">B</a></li><li>No eligible search <span aria-hidden="true">→</span> <a class="step" href="#s3-A2" aria-label="C. Consider rereading for the writer or reviewer" title="Consider rereading for the writer or reviewer">C</a></li></ul></div>
+<div id="s3-A1" class="junction"><div class="op"><b>B</b> Search a paper or the permitted Topic</div><ul><li>No new lines fit <span aria-hidden="true">→</span> <a class="step" href="#s3-A2" aria-label="C. Consider rereading for the writer or reviewer" title="Consider rereading for the writer or reviewer">C</a></li><li>More text fits <span aria-hidden="true">→</span> <a class="step" href="#s3-A3" aria-label="D. Verify additions and retain the earlier lines" title="Verify additions and retain the earlier lines">D</a></li></ul></div>
+<div id="s3-A2" class="junction"><div class="op"><b>C</b> Consider rereading for the writer or reviewer</div><ul><li>Outcome recorded <span aria-hidden="true">→</span> <a class="step" href="#s3-A4" aria-label="E. Resume with the verified reading" title="Resume with the verified reading">E</a></li></ul></div>
+<div id="s3-A3" class="junction"><div class="op"><b>D</b> Verify additions and retain the earlier lines</div><ul><li>Sources confirmed <span aria-hidden="true">→</span> <a class="step" href="#s3-A4" aria-label="E. Resume with the verified reading" title="Resume with the verified reading">E</a></li><li>Source changed <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s3-A4" class="junction"><div class="op"><b>E</b> Resume with the verified reading</div><ul><li>Draft or check <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li><li>Resume review <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li></ul></div></div><div class="notes"><h3>Before drafting</h3>
+<p><strong>Check gaps</strong> runs when the selected reading contains only part of at least one paper and there may be room to add text. Unselected papers alone do not trigger it. The model sees the question and the reading. It can propose up to three searches in one round. Each names a paper already in the reading or the permitted Topic and explains why the detail matters. This check is independent of <strong>Additional scientific review</strong>.</p>
+<h3>During drafting and review</h3>
+<p>The writer and reviewer share up to two further enquiries, one question at a time. For a selected reading, RAGI can search the local indexes again. If no new lines enter the reading, <strong>Reread texts</strong> can draw attention to passages already supplied. This focused rereading is also possible when the whole Topic fits. Rereading notes can help locate evidence. The original lines must support the answer.</p>
+<h3>How a search changes the reading</h3>
+<p><strong>Follow-up</strong> shows the comparison with earlier results. RAGI checks the scope, ignores repeated searches and gives direct matches priority. Spare space can bring in an opening summary, text near a section heading, adjacent paragraphs or the start of the next page. The earlier source lines, document letters and locations must remain intact. A search that adds nothing cannot establish that the information is absent.</p>
+<h3>Where the result goes</h3>
+<p>An initial check leads to drafting. When the writer supplies paragraphs with a request, RAGI keeps them for checking against the updated reading. If the writer supplied no paragraphs, it can try again. After a reviewer’s enquiry, the reviewer can reconsider the same draft. An unresolved request can instead lead to a correction or withholding. Once the reading grows, any earlier approval is insufficient.</p><details><summary>Instructions and code</summary><p>In decisions.py, check_gaps starts the initial enquiry. The functions investigate and seek handle a writer’s or reviewer’s request. In topic_follow_up.py, expand limits the search to authorised papers. In science.py, reread and retain handle a focused reading. The model cannot grant itself access to another document.</p><ul><li><code>src/super_rag/retrieval/direct_scientific_answers/decisions.py</code></li><li><code>src/super_rag/ragi/topic_follow_up.py</code></li><li><code>src/super_rag/ragi/primary_text.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/curation.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s4"><h2><span>4</span>Draft and references</h2>
+<p class="lead">The writer proposes paragraphs and source locations. RAGI turns them into the numbered answer that the reviewer will check and the reader may receive.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Draft and references"><div id="s4-A0" class="junction"><div class="op"><b>A</b> Write or resume a draft</div><ul><li>Draft supplied <span aria-hidden="true">→</span> <a class="step" href="#s4-A1" aria-label="B. Check the format and cited lines" title="Check the format and cited lines">B</a></li><li>No paragraphs <span aria-hidden="true">→</span> <a class="step" href="#s4-A2" aria-label="C. Check the remaining writing attempts" title="Check the remaining writing attempts">C</a></li><li>Writer asks <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li></ul></div>
+<div id="s4-A1" class="junction"><div class="op"><b>B</b> Check the format and cited lines</div><ul><li>Checks pass <span aria-hidden="true">→</span> <a class="step" href="#s4-A3" aria-label="D. Number the references and link the evidence" title="Number the references and link the evidence">D</a></li><li>Problem found <span aria-hidden="true">→</span> <a class="step" href="#s4-A4" aria-label="E. Keep the draft for repair" title="Keep the draft for repair">E</a></li></ul></div>
+<div id="s4-A2" class="junction"><div class="op"><b>C</b> Check the remaining writing attempts</div><ul><li>Retry <span aria-hidden="true">→</span> <a class="step" href="#s4-A0" aria-label="A. Write or resume a draft" title="Write or resume a draft">A</a></li><li>Exhausted <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s4-A3" class="junction"><div class="op"><b>D</b> Number the references and link the evidence</div><ul><li>References ready <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li></ul></div>
+<div id="s4-A4" class="junction"><div class="op"><b>E</b> Keep the draft for repair</div><ul><li>Format or links <span aria-hidden="true">→</span> <a href="#s6">6. Corrections</a></li></ul></div></div><div class="notes"><h3>What the writer should explain</h3>
+<p>At <strong>Draft</strong>, RAGI asks the writer to state the main finding first, explain how the evidence fits together and draw a conclusion that answers the question. In a comparison, the writer should establish what each study measured and under which conditions. A useful partial answer can explain a finding and identify a point the evidence leaves unresolved. Each paragraph needs its own support.</p>
+<h3>How RAGI checks the references</h3>
+<p>RAGI checks the display limits and resolves the cited lines. A continuous range across a page boundary can be split into separate references without losing any of its lines. A missing line inside a range requires attention. The limits are 100 distinct supporting lines per paragraph and 600 for the whole answer.</p>
+<p>A number in Chat can refer to a page used by several paragraphs. Each paragraph retains its own set of supporting lines. The reviewer can therefore check which lines justify that particular statement. A valid location alone cannot establish that a claim is true.</p>
+<h3>When drafting resumes</h3>
+<p>After a repair, RAGI checks the changed draft. Returning to this stage need not produce another draft from scratch. If the same answer with the same reading and supporting lines recurs after an attempted correction, RAGI can stop the cycle.</p><details><summary>Instructions and code</summary><p>The write function in science.py uses reading advice, CHAT_ANSWER, CHAT_STRUCTURE and CITATIONS. Applied Topic guidance reaches the writer separately. In decisions.py, bind coordinates format_text, fix_references and any permitted local edit. In manuscript.py, present ties each paragraph to its evidence and reference numbers.</p><ul><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/reading.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/decisions.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/reference_repair.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/manuscript.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s5"><h2><span>5</span>Scientific review</h2>
+<p class="lead">The reviewer examines the actual wording and references in a separate model request. RAGI also checks quantities, quotations and citation locations in software. The writer and reviewer use the same model and can make the same mistake.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Scientific review"><div id="s5-A0" class="junction"><div class="op"><b>A</b> Consider extra questions on the first review only</div><ul><li>With or without suggestions <span aria-hidden="true">→</span> <a class="step" href="#s5-A1" aria-label="B. Test the claims against their citations and the reading" title="Test the claims against their citations and the reading">B</a></li></ul></div>
+<div id="s5-A1" class="junction"><div class="op"><b>B</b> Test the claims against their citations and the reading</div><ul><li>Judgement returned <span aria-hidden="true">→</span> <a class="step" href="#s5-A2" aria-label="C. Check the judgement, calculations and edit locations" title="Check the judgement, calculations and edit locations">C</a></li><li>Reviewer asks <span aria-hidden="true">→</span> <a href="#s3">3. Checks for missing evidence</a></li></ul></div>
+<div id="s5-A2" class="junction"><div class="op"><b>C</b> Check the judgement, calculations and edit locations</div><ul><li>Approved <span aria-hidden="true">→</span> <a class="step" href="#s5-A3" aria-label="D. Keep the complete or useful partial answer" title="Keep the complete or useful partial answer">D</a></li><li>Reassess <span aria-hidden="true">→</span> <a class="step" href="#s5-A1" aria-label="B. Test the claims against their citations and the reading" title="Test the claims against their citations and the reading">B</a></li><li>Cannot verify <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li><li>Correction needed <span aria-hidden="true">→</span> <a href="#s6">6. Corrections</a></li></ul></div>
+<div id="s5-A3" class="junction"><div class="op"><b>D</b> Keep the complete or useful partial answer</div><ul><li>Approved without guidance <span aria-hidden="true">→</span> <a href="#s8">8. Delivery in Chat</a></li><li>Approved with guidance <span aria-hidden="true">→</span> <a href="#s7">7. Review of Topic guidance</a></li></ul></div></div><div class="notes"><h3>What Additional scientific review adds</h3>
+<p>This setting is on by default. Once the answer has references, <strong>Prepare questions</strong> can use one extra call. It receives only the research question. Of up to eight proposed parts, RAGI passes at most four essential or important questions to the first reviewer. The proposed search terms, priorities and explanations stay out of that review.</p>
+<p>The suggestions supply no evidence and cannot require a correction. The writer, editor and later reviews do not receive the list. If time, calls or space are tight, RAGI gives priority to the ordinary review and the evidence. Empty or invalid suggestions can be set aside. Switching the setting off keeps all the required checks.</p>
+<h3>What the reviewer checks</h3>
+<p>At <strong>Review</strong>, the reviewer compares each paragraph with the question, its own cited lines and the wider reading. It tests plausible alternative explanations, including differences in time, population, treatment, measurement and uncertainty. A ratio of two estimates can be arithmetically sound even when the studies use incompatible definitions. The scientific review has to judge that distinction.</p>
+<p>The reviewer can ask for evidence. It should identify all consequential errors and omissions together and specify the sentences or citations that need correction. Preferences about additional detail alone cannot justify an edit.</p>
+<h3>What the software checks</h3>
+<p>Recognised quotations must match the cited text exactly. RAGI checks declared calculations against their inputs, units and displayed results. It also checks some repeated measurements against the lines cited by each paragraph. A reviewer can misread a number or declare a calculation used only to check the prose. It can reconsider the unchanged answer. Software cannot establish the meaning of every number.</p>
+<h3>What counts as approval</h3>
+<p>The reviewer must judge the answer complete or usefully partial. There must be no open request for evidence, mandatory correction or unresolved software fault. A partial answer should state what remains uncertain. A judgement to withhold can be reconsidered if the reviewer requested evidence and the enquiry succeeds.</p><details><summary>Instructions and code</summary><p>In transport.py, plan makes the question-only request. In review_questions.py, prepare checks the reply and Prepared.advice selects the questions. In decisions.py, assess supplies them once, even if the reviewer retries. In science.py, REVIEW and CHAT_REVIEW specify the assessment and SCOPE requests edit locations. The functions measure and approved in decisions.py combine the scientific and software checks.</p><ul><li><code>src/super_rag/retrieval/direct_scientific_answers/review_questions.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/transport.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/decisions.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/manuscript.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/checks.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/quantities.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s6"><h2><span>6</span>Corrections</h2>
+<p class="lead">RAGI limits each repair to the affected text or references. An editor can ask for permission to make a wider change. The reviewer then reconsiders the unchanged answer.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Corrections"><div id="s6-A0" class="junction"><div class="op"><b>A</b> Identify what can change</div><ul><li>Scientific issue <span aria-hidden="true">→</span> <a class="step" href="#s6-A1" aria-label="B. Ask the editor for specific changes" title="Ask the editor for specific changes">B</a></li><li>Format or links <span aria-hidden="true">→</span> <a class="step" href="#s6-A2" aria-label="C. Repair the format or references within the allowance" title="Repair the format or references within the allowance">C</a></li></ul></div>
+<div id="s6-A1" class="junction"><div class="op"><b>B</b> Ask the editor for specific changes</div><ul><li>Edit proposed <span aria-hidden="true">→</span> <a class="step" href="#s6-A3" aria-label="D. Check the change against its permitted scope" title="Check the change against its permitted scope">D</a></li><li>Request wider edit <span aria-hidden="true">→</span> <a href="#s5">5. Scientific review</a></li></ul></div>
+<div id="s6-A2" class="junction"><div class="op"><b>C</b> Repair the format or references within the allowance</div><ul><li>Repair proposed <span aria-hidden="true">→</span> <a class="step" href="#s6-A3" aria-label="D. Check the change against its permitted scope" title="Check the change against its permitted scope">D</a></li></ul></div>
+<div id="s6-A3" class="junction"><div class="op"><b>D</b> Check the change against its permitted scope</div><ul><li>Change accepted <span aria-hidden="true">→</span> <a class="step" href="#s6-A4" aria-label="E. Preserve the evidence and outstanding checks" title="Preserve the evidence and outstanding checks">E</a></li><li>Retry within allowance <span aria-hidden="true">→</span> <a class="step" href="#s6-A0" aria-label="A. Identify what can change" title="Identify what can change">A</a></li><li>Cannot repair <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s6-A4" class="junction"><div class="op"><b>E</b> Preserve the evidence and outstanding checks</div><ul><li>Recheck changes <span aria-hidden="true">→</span> <a href="#s4">4. Draft and references</a></li></ul></div></div><div class="notes"><h3>Format and references</h3>
+<p>Before scientific review, a display problem can lead to a change in the affected paragraphs. For a reference problem, RAGI first tries to correct the links at <strong>Fix references</strong> while keeping the wording. If this fails and sufficient support can still be identified, the editor can try once to split or qualify the affected text. The revised paragraphs must pass both checks again.</p>
+<h3>Scientific edits</h3>
+<p>The reviewer identifies the affected sentences and which cited lines may be removed. The editor sees the question, evidence, draft and objections. It can propose replacement sentences and citation changes. A citation-only repair leaves the wording intact. An original line stays linked unless the reviewer permits its removal and the editor asks to remove it.</p>
+<p>RAGI inserts the replacements into the original text from the last position to the first. It compares the protected wording and source locations directly and checks a SHA-256 digest before and after the change. These checks can detect an unintended change outside the edit. They cannot establish that an unchanged sentence still has the same meaning in context.</p>
+<h3>Wider changes</h3>
+<p>A date in the results may also affect the conclusion. The reviewer can authorise several sentences or allow a paragraph to be split, replaced or removed. If the editor needs more scope, it must ask without changing the draft. Each request must add a location or permission. The reviewer checks the outstanding objections again. The request itself grants no permission.</p>
+<h3>Numerical repairs</h3>
+<p>If a calculation still fails, the reviewer can be asked to locate the affected sentences. Identifying them cannot clear the error. The editor can state the quantities the study reports and remove an unsupported derivation and any conclusion that depends on it. Changing another paragraph cannot clear the original failure.</p>
+<h3>What the next review sees</h3>
+<p>After <strong>Revise</strong>, RAGI checks the entire revised answer again. The reviewer can see which paragraphs retained their wording and support, and how often individual sentences changed. When guidance is off, it can compare the affected paragraphs with their earlier wording and sources. The editor can receive up to three earlier concerns per affected paragraph when space permits.</p><details><summary>Instructions and code</summary><p>In decisions.py, revise tracks repeated problems and requests for permission. In science.py, LINK requests replacement references and LOCAL_EDIT specifies the permitted changes. In sentence_edits.py, validate checks the targets, prepare reconstructs the text and Guard.check compares protected content. The changed answer returns to bind and assess.</p><ul><li><code>src/super_rag/retrieval/direct_scientific_answers/decisions.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/sentence_edits.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/reference_repair.py</code></li><li><code>src/super_rag/retrieval/source_bound_spans.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s7"><h2><span>7</span>Review of Topic guidance</h2>
+<p class="lead">Topic guidance can shape the draft and corrections. Once an answer passes scientific review, RAGI may check which preferences it addressed and consider one extra paragraph.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Review of Topic guidance"><div id="s7-A0" class="junction"><div class="op"><b>A</b> Keep the approved answer and assess guidance</div><ul><li>Addition possible <span aria-hidden="true">→</span> <a class="step" href="#s7-A1" aria-label="B. Insert one supported paragraph and verify its references" title="Insert one supported paragraph and verify its references">B</a></li><li>No addition <span aria-hidden="true">→</span> <a class="step" href="#s7-A3" aria-label="D. Keep the original answer" title="Keep the original answer">D</a></li></ul></div>
+<div id="s7-A1" class="junction"><div class="op"><b>B</b> Insert one supported paragraph and verify its references</div><ul><li>References valid <span aria-hidden="true">→</span> <a class="step" href="#s7-A2" aria-label="C. Recheck the science and guidance coverage" title="Recheck the science and guidance coverage">C</a></li><li>Addition rejected <span aria-hidden="true">→</span> <a class="step" href="#s7-A3" aria-label="D. Keep the original answer" title="Keep the original answer">D</a></li></ul></div>
+<div id="s7-A2" class="junction"><div class="op"><b>C</b> Recheck the science and guidance coverage</div><ul><li>Improved <span aria-hidden="true">→</span> <a class="step" href="#s7-A4" aria-label="E. Confirm the approval and sources still hold" title="Confirm the approval and sources still hold">E</a></li><li>No verified gain <span aria-hidden="true">→</span> <a class="step" href="#s7-A3" aria-label="D. Keep the original answer" title="Keep the original answer">D</a></li></ul></div>
+<div id="s7-A3" class="junction"><div class="op"><b>D</b> Keep the original answer</div><ul><li>Original retained <span aria-hidden="true">→</span> <a class="step" href="#s7-A4" aria-label="E. Confirm the approval and sources still hold" title="Confirm the approval and sources still hold">E</a></li></ul></div>
+<div id="s7-A4" class="junction"><div class="op"><b>E</b> Confirm the approval and sources still hold</div><ul><li>Approved version <span aria-hidden="true">→</span> <a href="#s8">8. Delivery in Chat</a></li><li>Approval invalid <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div></div><div class="notes"><h3>Which tasks receive guidance</h3>
+<p>You can enable guidance for one Topic or omit it for one question. The writer, editor and guidance check receive the selected revision. RAGI leaves it out of the scientific review, planning, gap check, focused rereading and reference-only requests. The reviewer still reads the resulting answer and original evidence. Guidance cannot authorise another document or provide evidence for a scientific claim.</p>
+<h3>How an addition is assessed</h3>
+<p>At <strong>Guidance</strong>, RAGI checks which sections of the guidance the answer covers. If a section was omitted and the allowance permits, RAGI can insert one supported paragraph before the conclusion or after a single paragraph. It preserves the other paragraphs and their sources.</p>
+<p>The expanded answer needs valid references and a fresh scientific review without the guidance. A final coverage check must find at least one change from omitted to discussed and no other change in coverage. A complete answer must remain complete.</p>
+<h3>When RAGI keeps the original</h3>
+<p>If there is no room or the proposed addition fails these checks, RAGI keeps the approved answer while its sources and approval remain valid. A cancellation, changed source or hard limit can still prevent delivery. The Topic guidance note in Chat reports whether coverage could be checked.</p><details><summary>Instructions and code</summary><p>In science.py, GUIDED_ROLES controls which tasks receive preferences. In decisions.py, review_context also excludes the writer’s notes from a guided scientific review. The functions consider_guidance and check_coverage test the optional addition. In guided_question.py, full_text_notes prepares the coverage summary for Chat.</p><ul><li><code>src/super_rag/retrieval/direct_scientific_answers/science.py</code></li><li><code>src/super_rag/retrieval/direct_scientific_answers/decisions.py</code></li><li><code>src/super_rag/ragi/topic_guidance.py</code></li><li><code>src/super_rag/ragi/guided_question.py</code></li><li><code>src/super_rag/ragi/primary_text.py</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="s8"><h2><span>8</span>Delivery in Chat</h2>
+<p class="lead">Chat checks that the message it is about to save matches the approved answer, sources and numbered references. You can inspect the result and decide whether to ask another question.</p>
+<div class="split"><div class="trace" aria-label="Decisions in Delivery in Chat"><div id="s8-A0" class="junction"><div class="op"><b>A</b> Match the question, approval and sources</div><ul><li>Match <span aria-hidden="true">→</span> <a class="step" href="#s8-A1" aria-label="B. Compare the proposed and approved displays" title="Compare the proposed and approved displays">B</a></li><li>Mismatch <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s8-A1" class="junction"><div class="op"><b>B</b> Compare the proposed and approved displays</div><ul><li>Already identical <span aria-hidden="true">→</span> <a class="step" href="#s8-A3" aria-label="D. Check the final message and save it" title="Check the final message and save it">D</a></li><li>Difference <span aria-hidden="true">→</span> <a class="step" href="#s8-A2" aria-label="C. Restore the approved display" title="Restore the approved display">C</a></li></ul></div>
+<div id="s8-A2" class="junction"><div class="op"><b>C</b> Restore the approved display</div><ul><li>Restored <span aria-hidden="true">→</span> <a class="step" href="#s8-A3" aria-label="D. Check the final message and save it" title="Check the final message and save it">D</a></li><li>Cannot restore <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s8-A3" class="junction"><div class="op"><b>D</b> Check the final message and save it</div><ul><li>Message verified <span aria-hidden="true">→</span> <a href="#s8-D">Complete or partial answer in Chat</a></li><li>Check failed <span aria-hidden="true">→</span> <a href="#limits">No answer is displayed</a></li></ul></div>
+<div id="s8-D" class="junction"><div class="op">Complete or partial answer in Chat</div><ul><li>New question <span aria-hidden="true">→</span> <a href="#s1">1. Question and Topic</a></li></ul></div></div><div class="notes"><h3>What reaches Chat</h3>
+<p>At <strong>Final checks</strong>, RAGI compares the question, source version, wording, citations, outcome, guidance notes and any search summary with the approved records. If RAGI cannot confirm the match, it keeps the draft out of Chat. A report about the limitation can still appear.</p>
+<h3>What the final check can repair</h3>
+<p>While preparing the message, RAGI compares its reconstruction with the approved presentation. If that reconstruction differs or cannot be built, RAGI can restore the approved copy. The display check permits at most two restorations. This operation cannot rewrite a scientific statement, substitute a source or waive the final checks.</p>
+<h3>What the reader can inspect</h3>
+<p>Open a numbered reference to check the passage and page. For a selected reading, expand the search summary to compare the papers searched, the text supplied and the papers cited. A page listed in the selection may contribute only a few lines. <strong>How RAGI built this answer</strong> records the steps taken. For a withheld draft, look for <strong>How RAGI handled this question</strong>.</p>
+<h3>What a partial answer means</h3>
+<p>A partial answer can still settle an important part of the question. Chat invites you to ask about the uncertainty that remains. Any new question starts another reading. Asking it is separate from extending a running job or checking evidence during review.</p><details><summary>Instructions and code</summary><p>In primary_text.py, Display.guard checks the sources and model records. Display.restore can recover the approved presentation. Display.check verifies the final message. In runtime.py, _finalize_saved_chat checks the selection and completes publication. The progress labels come from full_text_progress.py and chat.js.</p><ul><li><code>src/super_rag/ragi/primary_text.py</code></li><li><code>src/super_rag/ragi/runtime.py</code></li><li><code>src/super_rag/ragi/full_text_progress.py</code></li><li><code>src/super_rag/ragi/chat_time_budgets.py</code></li><li><code>src/super_rag/runtime/time_extension.py</code></li><li><code>src/super_rag/ragi/static/chat.js</code></li></ul></details></div></div>
+<a class="top" href="#s0">↑ Return to the overview</a></section>
+<section id="limits"><h2>How failures are handled</h2><h3>A recoverable drafting problem</h3>
+<p>After an empty draft the writer can try twice more. Formatting and reference repair each allow up to two corrective attempts in their own checks. If link repair fails, one local wording change may still be possible. Its new text and references must pass the checks again.</p>
+<h3>An uncertain review or a scientific error</h3>
+<p>Rechecking a calculation does not use up the two further attempts to locate the affected sentences. For a scientific correction, the editor has up to two attempts for the current set of problems. The allowance can restart if the reviewer identifies a different paragraph, type of objection, sentence selection or failed calculation. Changing a sentence number alone cannot reset the same numerical fault. Up to two distinct requests for wider permission can be considered per unchanged draft. A valid request leaves the edit allowance intact. All model calls still count towards the question limit.</p>
+<h3>A question needs more model calls</h3>
+<p>Chat initially permits up to 16 model calls. It can ask for permission earlier when few tokens remain or the next operation needs several calls. <strong>Continue answer</strong> adds up to four calls, 400,000 input tokens and 24,000 output tokens for this question. The work resumes from the current step. This permission leaves the time limit unchanged.</p>
+<h3>A question needs more time</h3>
+<p>The default is 60 minutes. Chat can pause and offer extra minutes for search or reasoning. You can extend the time or stop. Extra time cannot enlarge a single prompt, override permissions or make a failed scientific check pass.</p>
+<h3>A question cannot proceed</h3>
+<p>Cancellation, changed sources, a repeated request, an unavailable model or an exhausted allowance can stop work. If a useful answer cannot be verified, Chat can report the problem without showing the draft. A withheld answer alone cannot tell you whether the evidence is absent, was missed in the search or was misinterpreted.</p><a class="top" href="#s0">↑ Return to the overview</a></section>
+</main></div>
+<script>
+const menu = document.querySelector("header details");
+document.addEventListener("click", ev=>{ if(!ev.target.closest("header summary"))menu.open=false });
+document.addEventListener("keydown", ev=>{if(ev.key==="Escape")menu.open=false});
+const stages=[...document.querySelectorAll("main section")];
+function mark(){
+ const current=stages.filter(s=>s.getBoundingClientRect().top<115).pop()||stages[0];
+ document.querySelectorAll("nav a").forEach(a=>{if(a.hash==="#"+current.id)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+window.addEventListener("scroll",mark,{passive:true});window.addEventListener("resize",mark);mark();
+</script>
+</body></html>

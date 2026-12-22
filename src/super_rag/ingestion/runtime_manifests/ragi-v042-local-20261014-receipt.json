@@ -1,0 +1,13 @@
+{
+  "schema_version": "ragi-local-reconstruction-admission.v1",
+  "profile_id": "ragi-v0.42.local-20261014.v1",
+  "parent_registry_digest": "sha256:aacfd817b4daec3a797a015459699f0245d8b2180cc76207bc2d01a9b0bb0724",
+  "registry_digest": "sha256:00b0fb33078e3a78454d734731abccb5829079f57e201bf1277050736fd4500a",
+  "scope": "Ordinary RAGI v0.42 contained PDF ingestion; historical reference defaults remain unchanged.",
+  "changed_dependencies": [
+    "gettext 0.26_1 to 1.0",
+    "jpeg-turbo 3.1.2 to 3.2.0",
+    "xz 5.8.3 to 5.8.4"
+  ],
+  "unchanged": "All six executable versions and hashes, component policies, source checks, linkage auditing and worker containment limits."
+}

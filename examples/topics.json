@@ -1,0 +1,397 @@
+[
+  {
+    "title": "Agriculture, land use, and food systems",
+    "project_id": "knowledge-body:b17893c18b168fc89474b49b6a5ecad3",
+    "version_id": "knowledge-body-version:18546f043ad20ea6a62a12714a3b3fa8",
+    "parts": [
+      {
+        "file": "agriculture.zip.xz.001",
+        "sha256": "685819cb5dc1e4438e7880e22899a3ffc654f2758c134c2d8d0e86ec8da77e2d",
+        "size": 40149804
+      }
+    ],
+    "archive_size": 89350901,
+    "question": "Why can rewetting drained peatlands reduce warming even if methane emissions rise? How does the time of rewetting affect the conclusion?",
+    "papers": [
+      "a108",
+      "a111",
+      "a113",
+      "a114",
+      "a115"
+    ],
+    "passages": 4986,
+    "characters": 271071,
+    "manifest_digest": "sha256:75be214ff2bd7bb82d040d22d649924b4e4096a09c192a31ff9e9e9b695d9f57"
+  },
+  {
+    "title": "Carbon dioxide removal",
+    "project_id": "knowledge-body:f89228a488a4d5f77d3d54da5c06f42b",
+    "version_id": "knowledge-body-version:824a90e0ff63b49dca505c93adddecc2",
+    "parts": [
+      {
+        "file": "carbon-removal.zip.xz.001",
+        "sha256": "3d47b7a63baad574c673de8d1d9f25fa1ad7baf228da5d82650bd186cb357e91",
+        "size": 50331648
+      },
+      {
+        "file": "carbon-removal.zip.xz.002",
+        "sha256": "d42d146d267bd815b1ef6848207b77cd1d78a72f7724f34cb250a7b4ebe785c1",
+        "size": 50331648
+      },
+      {
+        "file": "carbon-removal.zip.xz.003",
+        "sha256": "9939f4302f4cba822eaef6922ed91893af04c45f02e49432dd3fe53bf4e746bb",
+        "size": 37344864
+      }
+    ],
+    "archive_size": 306234938,
+    "question": "What would you need to measure to show that a change in ocean alkalinity removed carbon from the atmosphere and kept it out?",
+    "papers": [
+      "a144",
+      "a146",
+      "a147",
+      "a148",
+      "a149",
+      "a150",
+      "a151",
+      "a152",
+      "a153",
+      "a155"
+    ],
+    "passages": 19110,
+    "characters": 995690,
+    "manifest_digest": "sha256:447e662dcb60dc2a2711eb6e9f3502aef719cfc4c1e9dd68b57c387d60cec90d"
+  },
+  {
+    "title": "Climate change mitigation",
+    "project_id": "knowledge-body:0e972fa80fc2b340453e56cc2dc8364e",
+    "version_id": "knowledge-body-version:ecc540ae6e79446f1e84083e5c594fad",
+    "parts": [
+      {
+        "file": "climate-mitigation.zip.xz.001",
+        "sha256": "37b65b8d1de2810f739614c6a76be8de7f920c2c637ff41241316510709d59cc",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.002",
+        "sha256": "2d2ae8137c0fcdf3d98e0464dd47b421c6daa5c4e1c6e807f7a3249f6e63476a",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.003",
+        "sha256": "04c816b579d1a02d1d1df668c76e29857937c68d5ff4dc30b89c69a7932a2709",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.004",
+        "sha256": "8dd402bb37b72ab96f9a664a42c43a5d61d33d717b356fc6e2bc3583bca974d8",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.005",
+        "sha256": "057737dee55d0249babb50a2767fba00a31d8138fd23b4946c2e872b5cfbe1f1",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.006",
+        "sha256": "b54487cf4f1faf8e2457c2d92e1e1dae01fa3553bdaadb3ea58bbb399318b416",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.007",
+        "sha256": "8f95fdf8f28cb1e905f78262313a6d1879a839e25a63019438f998c67c32e970",
+        "size": 50331648
+      },
+      {
+        "file": "climate-mitigation.zip.xz.008",
+        "sha256": "54ff4a2f14bcd15ea2a19a3b1e0e5ff082309de483eb3917a47f10a6fc082bd8",
+        "size": 44968696
+      }
+    ],
+    "archive_size": 894248477,
+    "question": "What does the HOPE research in four European cities tell us about the household decisions that could cut emissions? Which changes would depend on public policy?",
+    "papers": [
+      "b002",
+      "b011",
+      "b012",
+      "b013",
+      "b017",
+      "b020",
+      "b024",
+      "b033",
+      "b042",
+      "b049",
+      "b052",
+      "b053",
+      "b057",
+      "b059",
+      "b066",
+      "b070",
+      "b078",
+      "b085",
+      "b091",
+      "b095",
+      "b098",
+      "b099"
+    ],
+    "passages": 53781,
+    "characters": 2877345,
+    "manifest_digest": "sha256:f4da4191f871aeff30f4930ac2ce99d8689012f41dd3bdb9b3af8f1d7c21c374"
+  },
+  {
+    "title": "Demand, behaviour, and consumption",
+    "project_id": "knowledge-body:872b8fb0ae869d0d9e8b7ffced4df03a",
+    "version_id": "knowledge-body-version:ee75083405c3ed2755bda24a094d342b",
+    "parts": [
+      {
+        "file": "demand.zip.xz.001",
+        "sha256": "eecb57177142ec1dccdecb13e4cdef048c42bbf4d3725652468f7e3fc0caafbf",
+        "size": 50331648
+      },
+      {
+        "file": "demand.zip.xz.002",
+        "sha256": "c32f9194a77b7c9d14e688bec8270f4cafc3d9f736492fa75fdfdf4cffde4a1b",
+        "size": 35529560
+      }
+    ],
+    "archive_size": 205023440,
+    "question": "How does inequality affect estimates of the energy needed to secure a decent standard of living, and how far can global estimates be applied to the Global South?",
+    "papers": [
+      "a161",
+      "a163",
+      "a164",
+      "a165",
+      "a168",
+      "a170",
+      "a171",
+      "a174"
+    ],
+    "passages": 12431,
+    "characters": 674343,
+    "manifest_digest": "sha256:b146f57d45c000837a8515f9474b6da5d217fdfbbb32a9f7730cc856ff24c768"
+  },
+  {
+    "title": "Early life",
+    "project_id": "knowledge-body:7b9429cecdf604bfd71f232159265a09",
+    "version_id": "knowledge-body-version:c6f78723233d82704b16fb84e80ee49d",
+    "parts": [
+      {
+        "file": "early-life.zip.xz.001",
+        "sha256": "19e1650281199ddc9bbee1a3eb3297cce1dbe201193531d43b670e1fcc9a3747",
+        "size": 32353188
+      }
+    ],
+    "archive_size": 105857776,
+    "question": "When would a researcher choose an agent-based model instead of a system dynamics model for a social and ecological system, and what limits the comparison?",
+    "papers": [
+      "e002",
+      "e005"
+    ],
+    "passages": 7897,
+    "characters": 429658,
+    "manifest_digest": "sha256:b630d7de0bd504d413a30b9ef5b016bca6c0703400742c15a5a2c43bdeb23469"
+  },
+  {
+    "title": "Energy supply and infrastructure",
+    "project_id": "knowledge-body:a25440efb537d35ab788b9dda302435c",
+    "version_id": "knowledge-body-version:92f19586c757569dad2eb24bddcf8153",
+    "parts": [
+      {
+        "file": "energy.zip.xz.001",
+        "sha256": "cf9b85f9ba23ef25b348c3b0dcf7a81b38056bccc8755b567f978a3fd20cb327",
+        "size": 46749996
+      }
+    ],
+    "archive_size": 110576049,
+    "question": "How do the studies of electricity supply in Japan and China treat the role and cost of energy storage? Why would it be misleading to compare the reported savings directly?",
+    "papers": [
+      "a022",
+      "a023",
+      "a024",
+      "a025",
+      "a027"
+    ],
+    "passages": 6678,
+    "characters": 317164,
+    "manifest_digest": "sha256:b01a8c8633aee7754cb52a88c73d9cb112aecbcec13b321de97889e16ee8b196"
+  },
+  {
+    "title": "Industry and materials",
+    "project_id": "knowledge-body:bb417bad35d2ea0ebc64079e4381d843",
+    "version_id": "knowledge-body-version:488bde4fd5a84e11f1706523573ffdf4",
+    "parts": [
+      {
+        "file": "industry.zip.xz.001",
+        "sha256": "5dd8b77db2115700dd6f2263bf472e881de9a80ce734c9e5aeb7f6ef398aa646",
+        "size": 50331648
+      },
+      {
+        "file": "industry.zip.xz.002",
+        "sha256": "f8a66cb06075bc235f1f5d1062fcb1e6e0633430a08bf2f7770a2289fc078864",
+        "size": 30801920
+      }
+    ],
+    "archive_size": 195698046,
+    "question": "How does carbon uptake by cement products affect the case for reducing emissions during manufacture? Compare the European industry with the global cement cycle.",
+    "papers": [
+      "a046",
+      "a047",
+      "a049",
+      "a051",
+      "a052",
+      "a053",
+      "a055"
+    ],
+    "passages": 10964,
+    "characters": 523503,
+    "manifest_digest": "sha256:5ecd46b5eb214a3b4271851ba5a58594fc25d876b42b03168e050f0f2294b9b5"
+  },
+  {
+    "title": "Mitigation pathways and evidence",
+    "project_id": "knowledge-body:3517b47c48b8ababb2449583b1a2735b",
+    "version_id": "knowledge-body-version:9c004da7d97a4c77b4c0520fca90b2c2",
+    "parts": [
+      {
+        "file": "mitigation-pathways.zip.xz.001",
+        "sha256": "cdacefab0c856d702d847e46448724b475b1553249e5db065af048833d7edee8",
+        "size": 50331648
+      },
+      {
+        "file": "mitigation-pathways.zip.xz.002",
+        "sha256": "9dedce3a5a51455f157849917a0bfeb5906b499ae51f7f969742163ae38cf491",
+        "size": 50331648
+      },
+      {
+        "file": "mitigation-pathways.zip.xz.003",
+        "sha256": "23b86b13f8b3ed3ddcb2bf3f683e420bfc2ead9250be1ca8bdba9380a3c27c47",
+        "size": 50331648
+      },
+      {
+        "file": "mitigation-pathways.zip.xz.004",
+        "sha256": "ef7636a8fe681a25036808569a61855a95738a81881d91c000a6d3de570d2bc6",
+        "size": 50331648
+      },
+      {
+        "file": "mitigation-pathways.zip.xz.005",
+        "sha256": "299d81508b400acd2796861392ed534ac3c04041ce1e026e663d99d3606655d9",
+        "size": 32471644
+      }
+    ],
+    "archive_size": 544620308,
+    "question": "How does the timing of the peak in global carbon dioxide emissions affect the prospects for mitigation? How do assumptions about other greenhouse gases change the remaining carbon budget?",
+    "papers": [
+      "a231",
+      "a234",
+      "a236",
+      "a237",
+      "a238",
+      "a240",
+      "a241",
+      "a242",
+      "a243",
+      "a245",
+      "a246",
+      "a247",
+      "a249",
+      "a250"
+    ],
+    "passages": 31144,
+    "characters": 1681139,
+    "manifest_digest": "sha256:3aefd2e407452186bd2dc2ba3e354d89e902395363c33b40988bed7af5805e8a"
+  },
+  {
+    "title": "Policy, finance, and implementation",
+    "project_id": "knowledge-body:a7f9dc179ddc23e299ab3d000b1250a5",
+    "version_id": "knowledge-body-version:10550d06486496b1453452e3bce127c6",
+    "parts": [
+      {
+        "file": "policy.zip.xz.001",
+        "sha256": "a167477095a0e3cdfaac83f97c77475e7d020008815a7fb08a8001d643033d4a",
+        "size": 50331648
+      },
+      {
+        "file": "policy.zip.xz.002",
+        "sha256": "094ffff5e07eb103d40df4bbcba4eee12432f19d2ef6d8bcbec4f5f128c25283",
+        "size": 30509508
+      }
+    ],
+    "archive_size": 179982558,
+    "question": "How reliably can the effects of introducing carbon pricing be estimated from evaluations of existing schemes? What can those evaluations tell us about the effect of raising the price?",
+    "papers": [
+      "a209",
+      "a210",
+      "a211",
+      "a212",
+      "a213"
+    ],
+    "passages": 8870,
+    "characters": 483114,
+    "manifest_digest": "sha256:e443b6d07a689920d96b13592ae1251423b293a98b1cc2b4098b06af14f338b1"
+  },
+  {
+    "title": "Transport, buildings, and cities",
+    "project_id": "knowledge-body:aedf7293a855c009133496da9091cf7b",
+    "version_id": "knowledge-body-version:44b2602fab6d01bcfce393f04fd81a4c",
+    "parts": [
+      {
+        "file": "transport.zip.xz.001",
+        "sha256": "282adbb89d83fbb77cb9efe83e4b3cf5e3596a0b10584e8c8394467a47814bb2",
+        "size": 50331648
+      },
+      {
+        "file": "transport.zip.xz.002",
+        "sha256": "7f09903d02ed83087f1ced81bb9def254b25ca4c2cbecbb7234a75ffff1de1fc",
+        "size": 50331648
+      },
+      {
+        "file": "transport.zip.xz.003",
+        "sha256": "bbacd66c3f1017366dd14986c1e6af0afa470ccb0c996a1579ce0ae8a2749753",
+        "size": 17676468
+      }
+    ],
+    "archive_size": 250984616,
+    "question": "When would an electric vehicle reduce greenhouse gas emissions relative to a hybrid, and what other environmental impacts complicate that comparison?",
+    "papers": [
+      "a074",
+      "a075",
+      "a076",
+      "a077",
+      "a079",
+      "a080",
+      "a081",
+      "a084",
+      "a085"
+    ],
+    "passages": 12672,
+    "characters": 678050,
+    "manifest_digest": "sha256:5c23e0b299ac2884c5e2ca7920bfae07dca625f934aa501c5eec1eee5beedc85"
+  },
+  {
+    "title": "Waste and other non-CO₂ emissions",
+    "project_id": "knowledge-body:703c3058fae705e51ebcb7315acce878",
+    "version_id": "knowledge-body-version:1bfe5bc5ff257e23f3fb6f44ac2b4634",
+    "parts": [
+      {
+        "file": "waste.zip.xz.001",
+        "sha256": "bd2bb54be92aac8fbb854f73f1f545febfafdd5005bae8c5def1a3ecfb30709f",
+        "size": 50331648
+      },
+      {
+        "file": "waste.zip.xz.002",
+        "sha256": "197f91740d012f42f374bf281e378831c145c5787e6dc0c356dc58c8e2e8b3d2",
+        "size": 11411732
+      }
+    ],
+    "archive_size": 147873171,
+    "question": "Why can satellite observations and national estimates of methane from landfills disagree?",
+    "papers": [
+      "a125",
+      "a128",
+      "a129",
+      "a130"
+    ],
+    "passages": 9131,
+    "characters": 466061,
+    "manifest_digest": "sha256:065c3cf74f555f290b2c49d7554b98749114ee336c0723486a8cb14dd90a1851"
+  }
+]
